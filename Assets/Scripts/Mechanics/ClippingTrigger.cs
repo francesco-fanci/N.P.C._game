@@ -77,6 +77,7 @@ public class ClippingTrigger : MonoBehaviour
         if (_requireKeyPress)
         {
             ItemDuplication.BlockDuplication();
+            ShowGlitchMaterial();
 
             if (HUDManager.Instance != null)
             {
@@ -100,6 +101,7 @@ public class ClippingTrigger : MonoBehaviour
         if (_requireKeyPress)
         {
             ItemDuplication.AllowDuplication();
+            RestoreOriginalMaterial();
 
             if (HUDManager.Instance != null)
             {
@@ -172,11 +174,34 @@ public class ClippingTrigger : MonoBehaviour
         // Restore original material
         if (_glitchMaterial != null && _meshRenderer != null && _originalMaterial != null)
         {
-            _meshRenderer.sharedMaterial = _originalMaterial;
+            if (_playerInside)
+            {
+                _meshRenderer.sharedMaterial = _glitchMaterial;
+            }
+            else
+            {
+                RestoreOriginalMaterial();
+            }
         }
 
         _isClipped = false;
         _clipRoutine = null;
+    }
+
+    private void ShowGlitchMaterial()
+    {
+        if (_glitchMaterial != null && _meshRenderer != null)
+        {
+            _meshRenderer.sharedMaterial = _glitchMaterial;
+        }
+    }
+
+    private void RestoreOriginalMaterial()
+    {
+        if (_glitchMaterial != null && _meshRenderer != null && _originalMaterial != null)
+        {
+            _meshRenderer.sharedMaterial = _originalMaterial;
+        }
     }
 
     // Check if the collider belongs to the player

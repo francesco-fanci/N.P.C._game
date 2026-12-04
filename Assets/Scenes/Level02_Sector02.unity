@@ -298,7 +298,7 @@ MeshRenderer:
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
   m_Materials:
-  - {fileID: 2100000, guid: e1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6, type: 2}
+  - {fileID: 2100000, guid: 4d07cc4a02ddf45b4818d6a7f6e09d71, type: 2}
 --- !u!65 &100024
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -365,7 +365,7 @@ MeshRenderer:
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_Materials:
-  - {fileID: 2100000, guid: e1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6, type: 2}
+  - {fileID: 2100000, guid: 4d07cc4a02ddf45b4818d6a7f6e09d71, type: 2}
 --- !u!65 &100034
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -432,7 +432,7 @@ MeshRenderer:
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_Materials:
-  - {fileID: 2100000, guid: e1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6, type: 2}
+  - {fileID: 2100000, guid: 4d07cc4a02ddf45b4818d6a7f6e09d71, type: 2}
 --- !u!65 &100044
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -499,7 +499,7 @@ MeshRenderer:
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_Materials:
-  - {fileID: 2100000, guid: e1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6, type: 2}
+  - {fileID: 2100000, guid: 4d07cc4a02ddf45b4818d6a7f6e09d71, type: 2}
 --- !u!65 &100054
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -566,7 +566,7 @@ MeshRenderer:
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_Materials:
-  - {fileID: 2100000, guid: e1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6, type: 2}
+  - {fileID: 2100000, guid: 4d07cc4a02ddf45b4818d6a7f6e09d71, type: 2}
 --- !u!65 &100064
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -633,7 +633,7 @@ MeshRenderer:
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_Materials:
-  - {fileID: 2100000, guid: e1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6, type: 2}
+  - {fileID: 2100000, guid: 4d07cc4a02ddf45b4818d6a7f6e09d71, type: 2}
 --- !u!65 &100074
 BoxCollider:
   m_ObjectHideFlags: 0
