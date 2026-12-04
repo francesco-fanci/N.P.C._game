@@ -25,15 +25,41 @@ public class GarbageCollectorDetector : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
+        TryDetectPlayer(other);
+    }
+
+    private void OnTriggerStay(Collider other)
+    {
+        TryDetectPlayer(other);
+    }
+
+    private void TryDetectPlayer(Collider other)
+    {
         if (_fsm == null) return;
 
-        // Only react to the player entering the detection zone
+        // Only react to the player inside the detection zone
         PlayerController pc = other.GetComponent<PlayerController>();
         if (pc == null) pc = other.GetComponentInParent<PlayerController>();
 
-        if (other.CompareTag("Player") || pc != null)
+        if (!other.CompareTag("Player") && pc == null) return;
+
+        GameObject playerObj = pc != null ? pc.gameObject : other.gameObject;
+
+        // Verify unobstructed line of sight so pillars provide reliable stealth cover
+        Vector3 eyeOrigin = _fsm.transform.position + Vector3.up * 2.2f;
+        Vector3 targetCenter = playerObj.transform.position + Vector3.up * 1.0f;
+
+        if (Physics.Linecast(eyeOrigin, targetCenter, out RaycastHit hit, ~0, QueryTriggerInteraction.Ignore))
         {
-            _fsm.OnPlayerDetected(pc != null ? pc.gameObject : other.gameObject);
+            Transform hitTransform = hit.collider.transform;
+            if (!hitTransform.IsChildOf(_fsm.transform) &&
+                hitTransform != playerObj.transform &&
+                !hitTransform.IsChildOf(playerObj.transform))
+            {
+                return;
+            }
         }
+
+        _fsm.OnPlayerDetected(playerObj);
     }
 }

@@ -37,6 +37,13 @@ public class ItemDuplication : MonoBehaviour
     [SerializeField, Tooltip("Cooldown in seconds between duplication attempts.")]
     private float _cooldown = 0.5f;
 
+    [Header("Toss (Left Click)")]
+    [SerializeField, Tooltip("Forward velocity applied when tossing a crate with Left Mouse Button.")]
+    private float _tossForwardSpeed = 5.2f;
+
+    [SerializeField, Tooltip("Upward velocity applied when tossing a crate with Left Mouse Button.")]
+    private float _tossUpwardSpeed = 2.2f;
+
     // Fired every time a crate is duplicated, parameter is active crate count
     public static event Action<int> OnCrateDuplicated;
 
@@ -45,12 +52,18 @@ public class ItemDuplication : MonoBehaviour
 
     private void Update()
     {
+        if (!CanDuplicate) return;
+
         if (Input.GetKeyDown(KeyCode.E))
         {
-            // Don't duplicate if something else is using the E key
-            if (!CanDuplicate) return;
-
-            TryDuplicate();
+            TryDuplicate(false);
+        }
+        else if (Input.GetMouseButtonDown(0) && Cursor.lockState == CursorLockMode.Locked)
+        {
+            if (HUDManager.Instance == null || !HUDManager.Instance.IsPaused)
+            {
+                TryDuplicate(true);
+            }
         }
     }
 
@@ -60,7 +73,7 @@ public class ItemDuplication : MonoBehaviour
     }
 
     // Attempts to spawn a crate, respecting cooldown and max cap
-    public void TryDuplicate()
+    public void TryDuplicate(bool tossForward = false)
     {
         if (_cratePrefab == null || _spawnPoint == null)
         {
@@ -93,9 +106,18 @@ public class ItemDuplication : MonoBehaviour
         GameObject newCrate = Instantiate(_cratePrefab, _spawnPoint.position, _spawnPoint.rotation);
 
         // Make sure it has a Rigidbody so it falls and hits pressure plates
-        if (newCrate.GetComponent<Rigidbody>() == null)
+        Rigidbody rb = newCrate.GetComponent<Rigidbody>();
+        if (rb == null)
         {
-            newCrate.AddComponent<Rigidbody>();
+            rb = newCrate.AddComponent<Rigidbody>();
+        }
+
+        if (tossForward)
+        {
+            Vector3 forwardDir = transform.forward;
+            forwardDir.y = 0f;
+            if (forwardDir.sqrMagnitude < 0.001f) forwardDir = _spawnPoint.forward;
+            rb.linearVelocity = forwardDir.normalized * _tossForwardSpeed + Vector3.up * _tossUpwardSpeed;
         }
 
         _activeCrates.Add(newCrate);

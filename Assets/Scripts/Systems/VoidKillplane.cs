@@ -12,6 +12,7 @@ public class VoidKillplane : MonoBehaviour
     public static event Action OnPlayerFellInVoid;
 
     private static Vector3? _lastCheckpoint;
+    private float _lastRespawnTime = -1f;
 
     public static void SetCheckpoint(Vector3 position)
     {
@@ -34,14 +35,30 @@ public class VoidKillplane : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
+        TryHandleFall(other);
+    }
+
+    private void OnTriggerStay(Collider other)
+    {
+        TryHandleFall(other);
+    }
+
+    private void TryHandleFall(Collider other)
+    {
+        if (Time.time - _lastRespawnTime < 0.2f) return;
+
         CharacterController cc = other.GetComponent<CharacterController>();
+        if (cc == null) cc = other.GetComponentInParent<CharacterController>();
+
         if (cc == null && !other.CompareTag("Player"))
         {
             // Ignore non-player objects falling into void
             return;
         }
 
-        RespawnPlayer(cc, other.transform);
+        _lastRespawnTime = Time.time;
+        Transform playerRoot = cc != null ? cc.transform : other.transform;
+        RespawnPlayer(cc, playerRoot);
     }
 
     private void RespawnPlayer(CharacterController cc, Transform playerTransform)

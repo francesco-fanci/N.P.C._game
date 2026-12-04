@@ -142,11 +142,16 @@ public class GarbageCollectorFSM : MonoBehaviour
 
         Debug.Log("<color=red><b>[Garbage Collector] ANOMALY DETECTED! INITIATING PURGE ROUTINE...</b></color>");
 
-        // Flash spotlight red to warn the player
+        // Flash spotlight red to warn the player and trigger screen glitch
         if (_spotlight != null)
         {
             _spotlight.color = _purgeLightColor;
             _spotlight.intensity = _originalLightIntensity * 2f;
+        }
+
+        if (ScreenGlitchEffect.Instance != null)
+        {
+            ScreenGlitchEffect.Instance.TriggerGlitch(0.6f, 1f);
         }
 
         // Brief dramatic pause before resetting the player

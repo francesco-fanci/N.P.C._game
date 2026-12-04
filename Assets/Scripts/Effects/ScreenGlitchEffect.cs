@@ -33,11 +33,25 @@ public class ScreenGlitchEffect : MonoBehaviour
             _postProcessVolume = GetComponent<Volume>();
         }
 
-        // Cache the post processing overrides from the volume profile
-        if (_postProcessVolume != null && _postProcessVolume.profile != null)
+        // Cache or initialize post processing overrides from the volume profile
+        if (_postProcessVolume != null)
         {
-            _postProcessVolume.profile.TryGet(out _chromaticAberration);
-            _postProcessVolume.profile.TryGet(out _lensDistortion);
+            if (_postProcessVolume.profile == null)
+            {
+                _postProcessVolume.profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            }
+
+            if (!_postProcessVolume.profile.TryGet(out _chromaticAberration))
+            {
+                _chromaticAberration = _postProcessVolume.profile.Add<ChromaticAberration>(true);
+                _chromaticAberration.intensity.Override(0.1f);
+            }
+
+            if (!_postProcessVolume.profile.TryGet(out _lensDistortion))
+            {
+                _lensDistortion = _postProcessVolume.profile.Add<LensDistortion>(true);
+                _lensDistortion.intensity.Override(0f);
+            }
         }
     }
 
