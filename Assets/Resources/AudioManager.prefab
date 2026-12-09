@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &9100000000000000001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 9100000000000000002}
+  - component: {fileID: 9100000000000000003}
+  m_Layer: 0
+  m_Name: AudioManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &9100000000000000002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9100000000000000001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &9100000000000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9100000000000000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1b2c3d4e5f647899876543210fedc01, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AudioManager
+  _ambientDroneClip: {fileID: 8300000, guid: 280d0f23c75f3c4dcde29c52239ba827, type: 3}
+  _uiClickClip: {fileID: 8300000, guid: 070972e5d6cf00f7b2706abefd553c90, type: 3}
+  _duplicateClip: {fileID: 8300000, guid: 7653c49b64fd34f1dfc13c28013d6cd0, type: 3}
+  _errorClip: {fileID: 8300000, guid: d957b23ed1ea0921ebd4d3bf31ed6f37, type: 3}
+  _jumpClip: {fileID: 8300000, guid: 2fff69582e2fc0fbbbb95b50fd9a42b4, type: 3}
+  _landClip: {fileID: 8300000, guid: 89be238a73f1a073db9b1c7a161c621c, type: 3}
+  _interactClip: {fileID: 8300000, guid: 9cfda3bcf97f3dde944922926d8fe607, type: 3}
+  _gcAlertClip: {fileID: 8300000, guid: bf1d1cff046e5ada09e2e25df17d8241, type: 3}
+  _glitchClip: {fileID: 8300000, guid: 5e927b68cdb3c1028b6ae225102173fc, type: 3}
+  _menuAmbientVolume: 0.12
+  _levelAmbientVolume: 0.2
+  _climaxAmbientVolume: 0.28

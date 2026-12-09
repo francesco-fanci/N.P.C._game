@@ -58,9 +58,24 @@ public class PressurePlate : MonoBehaviour
 
         if (_cratesOnPlate.Count != _lastReportedCount || unlockedNow != _isUnlocked)
         {
+            int previousCount = _lastReportedCount;
+            bool wasUnlocked = _isUnlocked;
             _lastReportedCount = _cratesOnPlate.Count;
             _isUnlocked = unlockedNow;
             UpdateVisuals(_lastReportedCount, _isUnlocked);
+
+            if (!wasUnlocked && _isUnlocked)
+            {
+                AudioManager.Instance?.PlayInteract();
+            }
+            else if (wasUnlocked && !_isUnlocked)
+            {
+                AudioManager.Instance?.PlayError();
+            }
+            else if (_lastReportedCount > previousCount && _lastReportedCount > 0)
+            {
+                AudioManager.Instance?.PlayUIClick();
+            }
 
             if (HUDManager.Instance != null)
             {

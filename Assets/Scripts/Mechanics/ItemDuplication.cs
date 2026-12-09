@@ -52,7 +52,15 @@ public class ItemDuplication : MonoBehaviour
 
     private void Update()
     {
-        if (!CanDuplicate) return;
+        if (!CanDuplicate)
+        {
+            if (Input.GetMouseButtonDown(0) && Cursor.lockState == CursorLockMode.Locked &&
+                (HUDManager.Instance == null || !HUDManager.Instance.IsPaused))
+            {
+                AudioManager.Instance?.PlayError();
+            }
+            return;
+        }
 
         if (Input.GetKeyDown(KeyCode.E))
         {
@@ -138,6 +146,6 @@ public class ItemDuplication : MonoBehaviour
     // Hook for VFX/SFX when a crate spawns
     private void PlayDuplicationEffect(GameObject spawnedCrate)
     {
-        // TODO: add particle effect or sound here
+        AudioManager.Instance?.PlayDuplicate();
     }
 }

@@ -66,6 +66,7 @@ public class ScreenGlitchEffect : MonoBehaviour
     // Call this to trigger a brief screen glitch burst
     public void TriggerGlitch(float duration = 0.4f, float intensity = 1f)
     {
+        AudioManager.Instance?.PlayGlitch(Mathf.Clamp01(intensity * 0.65f));
         if (_glitchRoutine != null)
         {
             StopCoroutine(_glitchRoutine);

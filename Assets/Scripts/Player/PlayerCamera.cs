@@ -42,8 +42,16 @@ public class PlayerCamera : MonoBehaviour
     private float _pitch;
     private float _currentDistance;
 
+    public float MouseSensitivity
+    {
+        get => _mouseSensitivity;
+        set => _mouseSensitivity = Mathf.Clamp(value, GameSettings.MinSensitivity, GameSettings.MaxSensitivity);
+    }
+
     private void Awake()
     {
+        _mouseSensitivity = GameSettings.MouseSensitivity;
+
         // Auto-enable URP Post-Processing on camera
         var camData = GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
         if (camData != null)

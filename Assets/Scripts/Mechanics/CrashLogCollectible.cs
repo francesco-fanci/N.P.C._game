@@ -21,6 +21,11 @@ public class CrashLogCollectible : MonoBehaviour
         "LEAVE AS A KNOWN BUG FOR NOW. WE WILL FIX IN PATCH 1.04.\"\n" +
         "-- Lead Engine Programmer";
 
+    [Header("Objective Feedback")]
+    [TextArea(2, 4)]
+    [SerializeField]
+    private string _objectiveOnAcquire = "EXPLOIT ACQUIRED: Stone wall at Z > 35 has unbaked collision. Phase through it into the backstage.";
+
     [Header("Visual Animation")]
     [SerializeField] private float _rotationSpeed = 60f;
     [SerializeField] private float _bobSpeed = 2f;
@@ -64,12 +69,17 @@ public class CrashLogCollectible : MonoBehaviour
         {
             if (_isOpen)
             {
+                AudioManager.Instance?.PlayInteract();
                 HUDManager.Instance.ShowCrashLog(_logTitle, _logContent);
                 HUDManager.Instance.ShowPrompt("[E] Close Crash Log");
-                HUDManager.Instance.SetObjective("EXPLOIT ACQUIRED: Stone wall at Z > 35 has unbaked collision. Phase through it into the backstage.");
+                if (!string.IsNullOrEmpty(_objectiveOnAcquire))
+                {
+                    HUDManager.Instance.SetObjective(_objectiveOnAcquire);
+                }
             }
             else
             {
+                AudioManager.Instance?.PlayUIClick();
                 HUDManager.Instance.HideCrashLog();
                 HUDManager.Instance.ShowPrompt($"[E] Inspect {_logTitle}");
             }

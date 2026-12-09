@@ -118,6 +118,10 @@ public class PlayerController : MonoBehaviour
         // Fire landing event
         if (_isGrounded && !_wasGroundedLastFrame)
         {
+            if (Time.timeSinceLevelLoad > 0.25f)
+            {
+                AudioManager.Instance?.PlayLand();
+            }
             OnLanded?.Invoke();
         }
     }
@@ -193,6 +197,7 @@ public class PlayerController : MonoBehaviour
             _velocity.y = Mathf.Sqrt(2f * Mathf.Abs(_gravity) * _jumpHeight);
             _isGrounded = false;
             _lastGroundedTime = -1f; // consume coyote time
+            AudioManager.Instance?.PlayJump();
         }
 
         _jumpRequested = false;

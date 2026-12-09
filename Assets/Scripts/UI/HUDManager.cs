@@ -1,6 +1,7 @@
 // N.P.C. (Null Pointer Character) - In-game HUD Manager (timer, RAM meter, prompts, modals)
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class HUDManager : MonoBehaviour
@@ -92,14 +93,25 @@ public class HUDManager : MonoBehaviour
     [SerializeField, Tooltip("Show the prologue intro modal on first start.")]
     private bool _showPrologueOnStart = true;
 
+    [Header("Game Over Modal")]
+    [SerializeField, Tooltip("Modal window shown when the 20-minute server wipe countdown reaches 00:00.")]
+    private GameObject _gameOverModal;
+
     private static bool _hasShownPrologueThisSession = false;
 
     private bool _isPaused = false;
+    private bool _isGameOver = false;
+    private GameObject _settingsModal;
     private const string DefaultPrompt = "[E] Duplicate Crate / Exploit";
+
+    public static void ResetSessionState()
+    {
+        _hasShownPrologueThisSession = false;
+    }
 
     public bool IsPaused
     {
-        get { return _isPaused; }
+        get { return _isPaused || _isGameOver; }
     }
 
     private void Awake()
@@ -137,6 +149,11 @@ public class HUDManager : MonoBehaviour
     {
         UpdateCrateAndRamDisplay(0);
 
+        if (_gameOverModal != null)
+        {
+            _gameOverModal.SetActive(false);
+        }
+
         if (_actionPromptText != null)
         {
             _actionPromptText.text = DefaultPrompt;
@@ -144,8 +161,10 @@ public class HUDManager : MonoBehaviour
 
         if (_objectiveText != null && string.IsNullOrEmpty(_objectiveText.text))
         {
-            SetObjective("PROTOCOL 01: Find an exploit to bypass village perimeter before server wipe.");
+            SetDefaultObjectiveForScene();
         }
+
+        UpdateRestartSectorLabel();
 
         if (_showPrologueOnStart && _prologueModal != null && !_hasShownPrologueThisSession)
         {
@@ -156,6 +175,8 @@ public class HUDManager : MonoBehaviour
 
     private void Update()
     {
+        if (_isGameOver) return;
+
         if (_prologueModal != null && _prologueModal.activeSelf)
         {
             if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Return) ||
@@ -170,7 +191,14 @@ public class HUDManager : MonoBehaviour
 
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            TogglePause();
+            if (_settingsModal != null && _settingsModal.activeSelf)
+            {
+                CloseSettings();
+            }
+            else
+            {
+                TogglePause();
+            }
         }
     }
 
@@ -346,6 +374,34 @@ public class HUDManager : MonoBehaviour
         }
     }
 
+    private void UpdateRestartSectorLabel()
+    {
+        if (_pauseMenuPanel == null) return;
+
+        Transform textTf = _pauseMenuPanel.transform.Find("Button_RestartSector/Text");
+        if (textTf == null || !textTf.TryGetComponent<TextMeshProUGUI>(out var label)) return;
+
+        string sceneName = SceneManager.GetActiveScene().name;
+        if (sceneName.StartsWith("Level01")) label.text = "[ RESTART SECTOR 01 ]";
+        else if (sceneName.StartsWith("Level02")) label.text = "[ RESTART SECTOR 02 ]";
+        else if (sceneName.StartsWith("Level03")) label.text = "[ RESTART SECTOR 03 ]";
+        else if (sceneName.StartsWith("Level04")) label.text = "[ RESTART SECTOR 04 ]";
+        else label.text = "[ RESTART SECTOR ]";
+    }
+
+    private void SetDefaultObjectiveForScene()
+    {
+        string sceneName = SceneManager.GetActiveScene().name;
+        if (sceneName.StartsWith("Level02"))
+            SetObjective("SECTOR 02: Navigate the wireframe backstage and evade Garbage Collectors.");
+        else if (sceneName.StartsWith("Level03"))
+            SetObjective("SECTOR 03: Ascend the abyss and unlock the pressure-plate bulkhead.");
+        else if (sceneName.StartsWith("Level04"))
+            SetObjective("SECTOR 04: THE SERVER CORE - Sprint [Shift] to Data_Dump_Portal!");
+        else
+            SetObjective("PROTOCOL 01: Find an exploit to bypass village perimeter before server wipe.");
+    }
+
     // --- Objective Tracker ---
 
     public void SetObjective(string objective)
@@ -364,11 +420,13 @@ public class HUDManager : MonoBehaviour
 
     public void TogglePause()
     {
+        AudioManager.Instance?.PlayUIClick();
         SetPaused(!_isPaused);
     }
 
     public void ResumeGame()
     {
+        AudioManager.Instance?.PlayUIClick();
         SetPaused(false);
     }
 
@@ -387,6 +445,11 @@ public class HUDManager : MonoBehaviour
             _controlsSubPanel.SetActive(false);
         }
 
+        if (!_isPaused && _settingsModal != null)
+        {
+            _settingsModal.SetActive(false);
+        }
+
         Cursor.lockState = _isPaused ? CursorLockMode.None : CursorLockMode.Locked;
         Cursor.visible = _isPaused;
     }
@@ -402,24 +465,91 @@ public class HUDManager : MonoBehaviour
 
     public void RestartSector()
     {
+        AudioManager.Instance?.PlayUIClick();
+        _isGameOver = false;
+        ServerCountdown.PrepareSectorRetry();
         Time.timeScale = 1f;
         UnityEngine.SceneManagement.SceneManager.LoadScene(
             UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex
         );
     }
 
+    public void RetryAfterGameOver()
+    {
+        RestartSector();
+    }
+
     public void ReturnToMainMenu()
     {
+        AudioManager.Instance?.PlayUIClick();
+        _isGameOver = false;
         _hasShownPrologueThisSession = false;
+        ServerCountdown.ResetSessionTimer();
+        ItemDuplication.AllowDuplication();
         Time.timeScale = 1f;
         UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenu");
     }
 
+    public void ShowGameOver()
+    {
+        if (_isGameOver) return;
+        _isGameOver = true;
+        _isPaused = false;
+
+        if (_pauseMenuPanel != null) _pauseMenuPanel.SetActive(false);
+        if (_controlsSubPanel != null) _controlsSubPanel.SetActive(false);
+        if (_crashLogPanel != null) _crashLogPanel.SetActive(false);
+        if (_prologueModal != null) _prologueModal.SetActive(false);
+
+        if (_gameOverModal != null)
+        {
+            _gameOverModal.SetActive(true);
+        }
+
+        if (ScreenGlitchEffect.Instance != null)
+        {
+            ScreenGlitchEffect.Instance.TriggerGlitch(0.6f, 1.0f);
+        }
+
+        Time.timeScale = 0f;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+    }
+
     public void ToggleControlsModal()
     {
+        AudioManager.Instance?.PlayUIClick();
         if (_controlsSubPanel != null)
         {
             _controlsSubPanel.SetActive(!_controlsSubPanel.activeSelf);
+        }
+    }
+
+    public void OpenSettings()
+    {
+        AudioManager.Instance?.PlayUIClick();
+        if (_settingsModal == null)
+        {
+            _settingsModal = GameSettings.GetOrCreateSettingsModal(transform, CloseSettings);
+        }
+        GameSettings.RefreshSettingsModal(_settingsModal);
+        if (_settingsModal != null)
+        {
+            if (_pauseMenuPanel != null) _pauseMenuPanel.SetActive(false);
+            if (_controlsSubPanel != null) _controlsSubPanel.SetActive(false);
+            _settingsModal.SetActive(true);
+        }
+    }
+
+    public void CloseSettings()
+    {
+        if (_settingsModal != null)
+        {
+            _settingsModal.SetActive(false);
+        }
+        if (_isPaused && _pauseMenuPanel != null)
+        {
+            _pauseMenuPanel.SetActive(true);
         }
     }
 
@@ -444,6 +574,7 @@ public class HUDManager : MonoBehaviour
 
     public void ClosePrologue()
     {
+        AudioManager.Instance?.PlayUIClick();
         if (_prologueModal != null)
         {
             _prologueModal.SetActive(false);

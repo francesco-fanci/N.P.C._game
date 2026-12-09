@@ -69,6 +69,8 @@ public class MainMenuManager : MonoBehaviour
     [SerializeField, Range(0.3f, 2f)]
     private float _sceneTransitionDuration = 0.6f;
 
+    private GameObject _settingsModal;
+
     // --- PRIVATE STATE ------------------------------------------------------
     private bool _inSplashState = true;
     private bool _isTransitioning;
@@ -190,6 +192,28 @@ public class MainMenuManager : MonoBehaviour
     public void OpenCredits() => OpenModal(EffectiveCreditsModal);
     public void CloseCredits() => CloseModal(EffectiveCreditsModal);
 
+    public void OpenSettings()
+    {
+        if (_isTransitioning) return;
+        if (_settingsModal == null)
+        {
+            _settingsModal = GameSettings.GetOrCreateSettingsModal(transform, null);
+        }
+        GameSettings.RefreshSettingsModal(_settingsModal);
+        if (_settingsModal != null)
+        {
+            _settingsModal.SetActive(true);
+        }
+    }
+
+    public void CloseSettings()
+    {
+        if (_settingsModal != null)
+        {
+            _settingsModal.SetActive(false);
+        }
+    }
+
     private void OpenModal(GameObject modal)
     {
         if (modal == null || _isTransitioning) return;
@@ -241,6 +265,8 @@ public class MainMenuManager : MonoBehaviour
     {
         if (_isLoadingScene) return;
         _isLoadingScene = true;
+        ServerCountdown.ResetSessionTimer();
+        HUDManager.ResetSessionState();
         StartCoroutine(CO_FadeAndLoadScene());
     }
 
@@ -277,20 +303,22 @@ public class MainMenuManager : MonoBehaviour
         GameObject creditsTarget = EffectiveCreditsModal;
         bool isModalOpen = (_controlsModal != null && _controlsModal.activeSelf) ||
                            (_aboutModal != null && _aboutModal.activeSelf) ||
+                           (_settingsModal != null && _settingsModal.activeSelf) ||
                            (creditsTarget != null && creditsTarget.activeSelf);
 
         if (isModalOpen)
         {
             if (Input.GetKeyDown(KeyCode.Escape))
             {
-                if (_controlsModal != null && _controlsModal.activeSelf) CloseControls();
+                if (_settingsModal != null && _settingsModal.activeSelf) CloseSettings();
+                else if (_controlsModal != null && _controlsModal.activeSelf) CloseControls();
                 else if (creditsTarget != null && creditsTarget.activeSelf && creditsTarget != _aboutModal) CloseCredits();
                 else if (_aboutModal != null && _aboutModal.activeSelf) CloseAbout();
             }
             return;
         }
 
-        // Terminal hotkeys [01] - [04]
+        // Terminal hotkeys [01] - [05]
         if (Input.GetKeyDown(KeyCode.Alpha1) || Input.GetKeyDown(KeyCode.Keypad1))
         {
             PlayGame();
@@ -303,7 +331,11 @@ public class MainMenuManager : MonoBehaviour
         {
             OpenAbout();
         }
-        else if (Input.GetKeyDown(KeyCode.Alpha4) || Input.GetKeyDown(KeyCode.Keypad4) || Input.GetKeyDown(KeyCode.Escape))
+        else if (Input.GetKeyDown(KeyCode.Alpha4) || Input.GetKeyDown(KeyCode.Keypad4))
+        {
+            OpenSettings();
+        }
+        else if (Input.GetKeyDown(KeyCode.Alpha5) || Input.GetKeyDown(KeyCode.Keypad5) || Input.GetKeyDown(KeyCode.Escape))
         {
             QuitGame();
         }
@@ -387,10 +419,11 @@ public class MainMenuManager : MonoBehaviour
         });
         trigger.triggers.Add(entryExit);
 
-        // PointerClick -> punch scale
+        // PointerClick -> punch scale + terminal click SFX
         var entryClick = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
         entryClick.callback.AddListener((_) =>
         {
+            AudioManager.Instance?.PlayUIClick();
             StartButtonPunch(t);
         });
         trigger.triggers.Add(entryClick);

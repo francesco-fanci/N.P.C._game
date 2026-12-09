@@ -137,11 +137,15 @@ public class ServerCoreChaseController : MonoBehaviour
         {
             ScreenGlitchEffect.Instance.TriggerGlitch(0.45f, 0.8f);
         }
+
+        AudioManager.Instance?.PlayGCAlert();
+        AudioManager.Instance?.SetChaseTension(true);
     }
 
     public void StopChase()
     {
         _chaseActive = false;
+        AudioManager.Instance?.SetChaseTension(false);
     }
 
     private IEnumerator CO_DeallocateTile(int index, GameObject tile)
@@ -202,6 +206,7 @@ public class ServerCoreChaseController : MonoBehaviour
         _chaseGeneration++;
         _chaseActive = false;
         _isResetting = false;
+        AudioManager.Instance?.SetChaseTension(false);
 
         if (_giantCollector != null)
         {

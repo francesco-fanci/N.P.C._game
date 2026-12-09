@@ -141,6 +141,11 @@ public class GarbageCollectorFSM : MonoBehaviour
         _currentState = State.Alert;
 
         Debug.Log("<color=red><b>[Garbage Collector] ANOMALY DETECTED! INITIATING PURGE ROUTINE...</b></color>");
+        AudioManager.Instance?.PlayGCAlert();
+        HUDManager.Instance?.ShowCorruptedDialogue(
+            "<color=#FF3355><b>[ GARBAGE COLLECTOR // ANOMALY DETECTED ]</b></color>\nPURGING RUNTIME INSTANCE TO CHECKPOINT...",
+            1.4f
+        );
 
         // Flash spotlight red to warn the player and trigger screen glitch
         if (_spotlight != null)

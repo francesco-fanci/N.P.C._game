@@ -99,6 +99,7 @@ public class LevelExitTerminal : MonoBehaviour
         _hasActivated = true;
         _playerInRange = false;
         ItemDuplication.AllowDuplication();
+        AudioManager.Instance?.PlayInteract();
 
         if (HUDManager.Instance != null)
         {

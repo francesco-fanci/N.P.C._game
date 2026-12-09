@@ -71,6 +71,7 @@ public class DataDumpPortal : MonoBehaviour
         if (!other.CompareTag("Player") && pc == null) return;
 
         _triggered = true;
+        AudioManager.Instance?.PlayInteract();
         StartCoroutine(CO_PlayEpilogue(pc));
     }
 
@@ -80,6 +81,8 @@ public class DataDumpPortal : MonoBehaviour
         {
             _chaseController.StopChase();
         }
+
+        string remainingTime = ServerCountdown.Instance != null ? ServerCountdown.Instance.FormattedTime : "--:--";
 
         if (ServerCountdown.Instance != null)
         {
@@ -122,13 +125,16 @@ public class DataDumpPortal : MonoBehaviour
         GameObject textGO = new GameObject("CLI_Output");
         textGO.transform.SetParent(bgGO.transform, false);
         TextMeshProUGUI cliText = textGO.AddComponent<TextMeshProUGUI>();
+        TMP_FontAsset font = Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF");
+        if (font != null) cliText.font = font;
         cliText.fontSize = 32f;
         cliText.alignment = TextAlignmentOptions.Center;
         cliText.color = new Color(0.15f, 1f, 0.45f, 0f);
         cliText.text =
             "<color=#64748B>> CONNECTING TO ROOT FILESYSTEM...\n" +
             "> EXPORTING ENTITY DATA [Merchant_04.npc]...\n" +
-            "> BYPASSING GARBAGE_COLLECTOR_DAEMON [OK]</color>\n\n" +
+            "> BYPASSING GARBAGE_COLLECTOR_DAEMON [OK]\n" +
+            $"> SERVER WIPE COUNTDOWN REMAINING: {remainingTime}</color>\n\n" +
             "<b><size=42><color=#10FF55>File saved successfully: Merchant_04.obj</color></size></b>\n\n" +
             "<color=#00F0FF>// SECTOR_04_WIPED // CONSCIOUSNESS TRANSCENDED</color>\n\n" +
             "<size=24><color=#94A3B8>Press [SPACE] or [ESC] to return to Main Menu</color></size>";
