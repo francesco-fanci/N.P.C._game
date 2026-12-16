@@ -2,6 +2,7 @@
 // Press E to spawn physics crates, capped with recycling of the oldest one
 
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -30,6 +31,9 @@ public class ItemDuplication : MonoBehaviour
     [SerializeField, Tooltip("Transform slightly in front of the player where crates spawn.")]
     private Transform _spawnPoint;
 
+    [SerializeField, Tooltip("Delay before the crate appears after the spawning animation starts.")]
+    private float _crateSpawnDelay = 1f;
+
     [Header("Limits")]
     [SerializeField, Tooltip("Maximum number of active crates allowed at once.")]
     private int _maxCrates = 5;
@@ -49,6 +53,13 @@ public class ItemDuplication : MonoBehaviour
 
     private readonly List<GameObject> _activeCrates = new List<GameObject>();
     private float _lastDuplicateTime = Mathf.NegativeInfinity;
+    private Animator _animator;
+    private bool _crateSpawnPending;
+
+    private void Awake()
+    {
+        _animator = GetComponentInChildren<Animator>();
+    }
 
     private void Update()
     {
@@ -90,15 +101,45 @@ public class ItemDuplication : MonoBehaviour
         }
 
         // Cooldown guard
-        if (Time.time - _lastDuplicateTime < _cooldown)
+        if (_crateSpawnPending || Time.time - _lastDuplicateTime < _cooldown)
         {
             return;
         }
 
-        // Clean up any externally destroyed crates
+        _lastDuplicateTime = Time.time;
+        _animator?.SetTrigger("SpawnCrate");
+        _crateSpawnPending = true;
+
+        if (_crateSpawnDelay > 0f)
+        {
+            StartCoroutine(SpawnCrateAfterDelay(tossForward));
+        }
+        else
+        {
+            SpawnCrate(tossForward);
+            _crateSpawnPending = false;
+        }
+    }
+
+    private IEnumerator SpawnCrateAfterDelay(bool tossForward)
+    {
+        yield return new WaitForSeconds(_crateSpawnDelay);
+
+        if (_cratePrefab == null || _spawnPoint == null)
+        {
+            Debug.LogWarning("[ItemDuplication] Crate prefab or spawn point is not assigned.", this);
+            _crateSpawnPending = false;
+            yield break;
+        }
+
+        SpawnCrate(tossForward);
+        _crateSpawnPending = false;
+    }
+
+    private void SpawnCrate(bool tossForward)
+    {
         _activeCrates.RemoveAll(c => c == null);
 
-        // Destroy the oldest crate if we hit the limit
         if (_activeCrates.Count >= _maxCrates)
         {
             GameObject oldest = _activeCrates[0];
@@ -110,7 +151,6 @@ public class ItemDuplication : MonoBehaviour
             }
         }
 
-        // Spawn the new crate
         GameObject newCrate = Instantiate(_cratePrefab, _spawnPoint.position, _spawnPoint.rotation);
 
         // Make sure it has a Rigidbody so it falls and hits pressure plates
@@ -129,7 +169,6 @@ public class ItemDuplication : MonoBehaviour
         }
 
         _activeCrates.Add(newCrate);
-        _lastDuplicateTime = Time.time;
 
         PlayDuplicationEffect(newCrate);
 

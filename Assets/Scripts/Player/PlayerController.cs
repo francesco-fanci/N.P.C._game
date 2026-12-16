@@ -22,7 +22,7 @@ public class PlayerController : MonoBehaviour
     private float _gravity = -20f;
 
     [SerializeField, Tooltip("Jump height in metres.")]
-    private float _jumpHeight = 1.5f;
+    private float _jumpHeight = 1.35f;
 
     [SerializeField, Tooltip("Velocity applied on the frame the character lands to keep it stuck to slopes.")]
     private float _stickToGroundForce = -2f;
@@ -53,6 +53,7 @@ public class PlayerController : MonoBehaviour
     public event System.Action OnLanded;
 
     private CharacterController _controller;
+    private Animator _animator;
     private Vector3 _velocity;
     private Vector3 _smoothVelocity;
     private float _currentSpeed;
@@ -61,10 +62,13 @@ public class PlayerController : MonoBehaviour
     private bool _wasGroundedLastFrame;
     private float _lastGroundedTime;
     private bool _jumpRequested;
+    private bool _hasUsedJump;
+    private bool _hasUsedDoubleJump;
 
     private void Awake()
     {
         _controller = GetComponent<CharacterController>();
+        _animator = GetComponentInChildren<Animator>();
 
         if (_cameraTransform == null)
         {
@@ -87,6 +91,7 @@ public class PlayerController : MonoBehaviour
         HandleMovement();
         ApplyGravityAndJump();
         ApplyMotion();
+        UpdateAnimatorParameters();
     }
 
     // Uses both CharacterController.isGrounded and a SphereCast for reliability on slopes
@@ -113,6 +118,12 @@ public class PlayerController : MonoBehaviour
         if (_isGrounded)
         {
             _lastGroundedTime = Time.time;
+
+            if (_velocity.y <= 0f)
+            {
+                _hasUsedJump = false;
+                _hasUsedDoubleJump = false;
+            }
         }
 
         // Fire landing event
@@ -188,16 +199,16 @@ public class PlayerController : MonoBehaviour
             _velocity.y = _stickToGroundForce;
         }
 
-        // Coyote time: allow jump if grounded OR within the grace window
+        // Coyote time: allow the first jump if grounded OR within the grace window
         bool canJump = _isGrounded || (Time.time - _lastGroundedTime <= _coyoteTime);
 
-        if (_jumpRequested && canJump)
+        if (_jumpRequested && canJump && !_hasUsedJump)
         {
-            // v = sqrt(2 * |gravity| * jumpHeight)
-            _velocity.y = Mathf.Sqrt(2f * Mathf.Abs(_gravity) * _jumpHeight);
-            _isGrounded = false;
-            _lastGroundedTime = -1f; // consume coyote time
-            AudioManager.Instance?.PlayJump();
+            ApplyJump(false);
+        }
+        else if (_jumpRequested && _hasUsedJump && !_hasUsedDoubleJump)
+        {
+            ApplyJump(true);
         }
 
         _jumpRequested = false;
@@ -205,9 +216,43 @@ public class PlayerController : MonoBehaviour
         _velocity.y += _gravity * Time.deltaTime;
     }
 
+    private void ApplyJump(bool isDoubleJump)
+    {
+        // v = sqrt(2 * |gravity| * jumpHeight)
+        _velocity.y = Mathf.Sqrt(2f * Mathf.Abs(_gravity) * _jumpHeight);
+        _isGrounded = false;
+        _lastGroundedTime = -1f;
+
+        if (isDoubleJump)
+        {
+            _hasUsedDoubleJump = true;
+            _animator?.SetTrigger("DoubleJump");
+        }
+        else
+        {
+            _hasUsedJump = true;
+            _animator?.SetTrigger("Jump");
+        }
+
+        AudioManager.Instance?.PlayJump();
+    }
+
     private void ApplyMotion()
     {
         _controller.Move(_velocity * Time.deltaTime);
+    }
+
+    private void UpdateAnimatorParameters()
+    {
+        if (_animator == null)
+        {
+            return;
+        }
+
+        Vector3 horizontalVelocity = _controller.velocity;
+        horizontalVelocity.y = 0f;
+        _animator.SetFloat("Speed", horizontalVelocity.magnitude);
+        _animator.SetBool("IsGrounded", _isGrounded);
     }
 
     // Resets velocity and momentum — call when teleporting or respawning
@@ -217,5 +262,7 @@ public class PlayerController : MonoBehaviour
         _smoothVelocity = Vector3.zero;
         _currentSpeed = 0f;
         _jumpRequested = false;
+        _hasUsedJump = false;
+        _hasUsedDoubleJump = false;
     }
 }
