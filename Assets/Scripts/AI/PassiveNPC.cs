@@ -15,20 +15,28 @@ public class PassiveNPC : MonoBehaviour
     [SerializeField, Tooltip("Duration in seconds the dialogue popup stays visible.")]
     private float _displayDuration = 4.5f;
 
+    private Collider _triggerCollider;
+    private Transform _trackedPlayer;
     private bool _playerInRange = false;
 
     private void Awake()
     {
-        Collider col = GetComponent<Collider>();
-        if (col != null)
+        _triggerCollider = GetComponent<Collider>();
+        if (_triggerCollider != null)
         {
-            col.isTrigger = true;
+            _triggerCollider.isTrigger = true;
         }
     }
 
     private void Update()
     {
-        if (_playerInRange && Input.GetKeyDown(KeyCode.E))
+        if (_playerInRange && !ItemDuplication.IsPlayerStillInside(_triggerCollider, _trackedPlayer))
+        {
+            ExitPlayerRange();
+            return;
+        }
+
+        if (_playerInRange && (HUDManager.Instance == null || !HUDManager.Instance.IsPaused) && Input.GetKeyDown(KeyCode.E))
         {
             Speak();
         }
@@ -36,12 +44,14 @@ public class PassiveNPC : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Player") || other.GetComponent<PlayerController>() != null)
+        Transform player = ItemDuplication.FindPlayerTransform(other);
+        if (player != null)
         {
+            _trackedPlayer = player;
             _playerInRange = true;
 
             // Block item duplication while near an NPC
-            ItemDuplication.BlockDuplication();
+            ItemDuplication.BlockDuplication(this);
 
             if (HUDManager.Instance != null)
             {
@@ -52,26 +62,25 @@ public class PassiveNPC : MonoBehaviour
 
     private void OnTriggerExit(Collider other)
     {
-        if (other.CompareTag("Player") || other.GetComponent<PlayerController>() != null)
+        if (ItemDuplication.FindPlayerTransform(other) != null)
         {
-            _playerInRange = false;
-
-            ItemDuplication.AllowDuplication();
-
-            if (HUDManager.Instance != null)
-            {
-                HUDManager.Instance.HidePrompt();
-            }
+            ExitPlayerRange();
         }
     }
 
     private void OnDisable()
     {
+        ExitPlayerRange();
+    }
+
+    private void ExitPlayerRange()
+    {
+        bool wasInRange = _playerInRange;
         _playerInRange = false;
+        _trackedPlayer = null;
+        ItemDuplication.AllowDuplication(this);
 
-        ItemDuplication.AllowDuplication();
-
-        if (HUDManager.Instance != null)
+        if (wasInRange && HUDManager.Instance != null)
         {
             HUDManager.Instance.HidePrompt();
         }

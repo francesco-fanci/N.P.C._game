@@ -103,6 +103,8 @@ public class CheckpointManager : MonoBehaviour
             pc.ResetVelocity();
         }
 
+        ItemDuplication.ResetAllBlocks();
+
         Debug.Log($"[CheckpointManager] Player respawned at {_checkpointPosition}");
     }
 

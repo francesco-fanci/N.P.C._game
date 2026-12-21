@@ -9,20 +9,57 @@ using UnityEngine;
 [RequireComponent(typeof(CharacterController))]
 public class ItemDuplication : MonoBehaviour
 {
-    // Simple counter to block duplication when interactables are nearby
-    private static int _nearbyInteractables = 0;
+    // Track active blocker objects safely so duplicate triggers or missed exits cannot lock E forever.
+    private static readonly HashSet<object> _blockSources = new HashSet<object>();
+    private static int _legacyBlockCount = 0;
 
-    public static void BlockDuplication()
+    public static void BlockDuplication(object source = null)
     {
-        _nearbyInteractables++;
+        if (source != null) _blockSources.Add(source);
+        else _legacyBlockCount++;
     }
 
-    public static void AllowDuplication()
+    public static void AllowDuplication(object source = null)
     {
-        _nearbyInteractables = Mathf.Max(0, _nearbyInteractables - 1);
+        if (source != null) _blockSources.Remove(source);
+        else _legacyBlockCount = Mathf.Max(0, _legacyBlockCount - 1);
     }
 
-    public static bool CanDuplicate => _nearbyInteractables <= 0;
+    public static void ResetAllBlocks()
+    {
+        _blockSources.Clear();
+        _legacyBlockCount = 0;
+    }
+
+    public static bool CanDuplicate => _blockSources.Count <= 0 && _legacyBlockCount <= 0;
+
+    /// <summary>
+    /// Shared helper to resolve the player Transform from any collider entering a trigger.
+    /// </summary>
+    public static Transform FindPlayerTransform(Collider other)
+    {
+        if (other == null) return null;
+        PlayerController pc = other.GetComponentInParent<PlayerController>();
+        if (pc != null) return pc.transform;
+        if (other.CompareTag("Player")) return other.transform;
+        CharacterController cc = other.GetComponentInParent<CharacterController>();
+        return cc != null ? cc.transform : null;
+    }
+
+    /// <summary>
+    /// Self-healing check for trigger zones when CharacterController teleports without firing OnTriggerExit.
+    /// </summary>
+    public static bool IsPlayerStillInside(Collider triggerCollider, Transform player)
+    {
+        if (triggerCollider == null || !triggerCollider.enabled || !triggerCollider.gameObject.activeInHierarchy)
+            return false;
+        if (player == null || !player.gameObject.activeInHierarchy)
+            return false;
+
+        Bounds expanded = triggerCollider.bounds;
+        expanded.Expand(0.8f);
+        return expanded.Contains(player.position + Vector3.up * 0.8f);
+    }
 
     [Header("Duplication Setup")]
     [SerializeField, Tooltip("Prefab of the crate to duplicate. Must have a Rigidbody.")]
@@ -99,7 +136,7 @@ public class ItemDuplication : MonoBehaviour
 
     private void OnDestroy()
     {
-        _nearbyInteractables = 0;
+        ResetAllBlocks();
     }
 
     // Attempts to spawn a crate, respecting cooldown and max cap

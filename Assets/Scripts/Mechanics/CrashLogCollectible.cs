@@ -32,14 +32,16 @@ public class CrashLogCollectible : MonoBehaviour
     [SerializeField] private float _bobHeight = 0.15f;
 
     private Vector3 _startPos;
+    private Collider _triggerCollider;
+    private Transform _trackedPlayer;
     private bool _playerInRange = false;
     private bool _isOpen = false;
 
     private void Awake()
     {
         // Make sure the collider is set as trigger for detection
-        Collider col = GetComponent<Collider>();
-        if (col != null) col.isTrigger = true;
+        _triggerCollider = GetComponent<Collider>();
+        if (_triggerCollider != null) _triggerCollider.isTrigger = true;
     }
 
     private void Start()
@@ -54,8 +56,13 @@ public class CrashLogCollectible : MonoBehaviour
         float newY = _startPos.y + Mathf.Sin(Time.time * _bobSpeed) * _bobHeight;
         transform.position = new Vector3(_startPos.x, newY, _startPos.z);
 
-        // Open/close the log when E is pressed
-        if (_playerInRange && Input.GetKeyDown(KeyCode.E))
+        if (_playerInRange && !ItemDuplication.IsPlayerStillInside(_triggerCollider, _trackedPlayer))
+        {
+            ExitPlayerRange();
+            return;
+        }
+
+        if (_playerInRange && (HUDManager.Instance == null || !HUDManager.Instance.IsPaused) && Input.GetKeyDown(KeyCode.E))
         {
             ToggleLog();
         }
@@ -88,10 +95,12 @@ public class CrashLogCollectible : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Player") || other.GetComponent<PlayerController>() != null)
+        Transform player = ItemDuplication.FindPlayerTransform(other);
+        if (player != null)
         {
+            _trackedPlayer = player;
             _playerInRange = true;
-            ItemDuplication.BlockDuplication();
+            ItemDuplication.BlockDuplication(this);
 
             if (HUDManager.Instance != null && !_isOpen)
             {
@@ -102,37 +111,31 @@ public class CrashLogCollectible : MonoBehaviour
 
     private void OnTriggerExit(Collider other)
     {
-        if (other.CompareTag("Player") || other.GetComponent<PlayerController>() != null)
+        if (ItemDuplication.FindPlayerTransform(other) != null)
         {
-            _playerInRange = false;
-            ItemDuplication.AllowDuplication();
-
-            // Close the log if it was open when the player walks away
-            if (_isOpen)
-            {
-                _isOpen = false;
-                if (HUDManager.Instance != null) HUDManager.Instance.HideCrashLog();
-            }
-
-            if (HUDManager.Instance != null)
-            {
-                HUDManager.Instance.HidePrompt();
-            }
+            ExitPlayerRange();
         }
     }
 
     private void OnDisable()
     {
-        _playerInRange = false;
-        ItemDuplication.AllowDuplication();
+        ExitPlayerRange();
+    }
 
-        if (_isOpen && HUDManager.Instance != null)
+    private void ExitPlayerRange()
+    {
+        bool wasActive = _playerInRange || _isOpen;
+        _playerInRange = false;
+        _trackedPlayer = null;
+        ItemDuplication.AllowDuplication(this);
+
+        if (_isOpen)
         {
             _isOpen = false;
-            HUDManager.Instance.HideCrashLog();
+            if (HUDManager.Instance != null) HUDManager.Instance.HideCrashLog();
         }
 
-        if (HUDManager.Instance != null)
+        if (wasActive && HUDManager.Instance != null)
         {
             HUDManager.Instance.HidePrompt();
         }

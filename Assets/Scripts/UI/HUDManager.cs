@@ -496,7 +496,7 @@ public class HUDManager : MonoBehaviour
         _isGameOver = false;
         _hasShownPrologueThisSession = false;
         ServerCountdown.ResetSessionTimer();
-        ItemDuplication.AllowDuplication();
+        ItemDuplication.ResetAllBlocks();
         Time.timeScale = 1f;
         UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenu");
     }

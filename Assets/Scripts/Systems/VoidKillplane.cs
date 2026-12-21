@@ -99,6 +99,8 @@ public class VoidKillplane : MonoBehaviour
             pc.ResetVelocity();
         }
 
+        ItemDuplication.ResetAllBlocks();
+
         Debug.Log($"[VoidKillplane] Player respawned at {respawnPos}.");
     }
 }

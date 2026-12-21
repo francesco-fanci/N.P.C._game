@@ -95,7 +95,7 @@ public class DataDumpPortal : MonoBehaviour
             pc.enabled = false;
         }
 
-        ItemDuplication.BlockDuplication();
+        ItemDuplication.BlockDuplication(this);
 
         if (ScreenGlitchEffect.Instance != null)
         {
@@ -176,7 +176,7 @@ public class DataDumpPortal : MonoBehaviour
     private void ReturnToMenu()
     {
         _epilogueReady = false;
-        ItemDuplication.AllowDuplication();
+        ItemDuplication.AllowDuplication(this);
         Time.timeScale = 1f;
 
         if (HUDManager.Instance != null)

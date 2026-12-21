@@ -29,9 +29,16 @@ public class LevelExitTerminal : MonoBehaviour
     [SerializeField]
     private string _completionBanner = "SECTOR 01: BROKEN VILLAGE ESCAPED\nENTERING SECTOR 02: DATACENTER CORE";
 
+    private Collider _triggerCollider;
+    private Transform _trackedPlayer;
     private bool _playerInRange = false;
     private bool _hasActivated = false;
     private Vector3 _startCorePos;
+
+    private void Awake()
+    {
+        _triggerCollider = GetComponent<Collider>();
+    }
 
     private void Start()
     {
@@ -50,7 +57,13 @@ public class LevelExitTerminal : MonoBehaviour
             _coreVisual.localPosition = new Vector3(_startCorePos.x, newY, _startCorePos.z);
         }
 
-        if (_playerInRange && !_hasActivated && Input.GetKeyDown(KeyCode.E))
+        if (_playerInRange && !_hasActivated && !ItemDuplication.IsPlayerStillInside(_triggerCollider, _trackedPlayer))
+        {
+            ExitPlayerRange();
+            return;
+        }
+
+        if (_playerInRange && !_hasActivated && (HUDManager.Instance == null || !HUDManager.Instance.IsPaused) && Input.GetKeyDown(KeyCode.E))
         {
             StartCoroutine(CO_ActivateExit());
         }
@@ -60,10 +73,12 @@ public class LevelExitTerminal : MonoBehaviour
     {
         if (_hasActivated) return;
 
-        if (other.CompareTag("Player") || other.GetComponent<PlayerController>() != null)
+        Transform player = ItemDuplication.FindPlayerTransform(other);
+        if (player != null)
         {
+            _trackedPlayer = player;
             _playerInRange = true;
-            ItemDuplication.BlockDuplication();
+            ItemDuplication.BlockDuplication(this);
 
             if (HUDManager.Instance != null)
             {
@@ -74,23 +89,27 @@ public class LevelExitTerminal : MonoBehaviour
 
     private void OnTriggerExit(Collider other)
     {
-        if (other.CompareTag("Player") || other.GetComponent<PlayerController>() != null)
+        if (ItemDuplication.FindPlayerTransform(other) != null)
         {
-            _playerInRange = false;
-            ItemDuplication.AllowDuplication();
-
-            if (HUDManager.Instance != null)
-            {
-                HUDManager.Instance.HidePrompt();
-            }
+            ExitPlayerRange();
         }
     }
 
     private void OnDisable()
     {
-        if (_playerInRange)
+        ExitPlayerRange();
+    }
+
+    private void ExitPlayerRange()
+    {
+        bool wasInRange = _playerInRange;
+        _playerInRange = false;
+        _trackedPlayer = null;
+        ItemDuplication.AllowDuplication(this);
+
+        if (wasInRange && HUDManager.Instance != null)
         {
-            ItemDuplication.AllowDuplication();
+            HUDManager.Instance.HidePrompt();
         }
     }
 
@@ -98,7 +117,8 @@ public class LevelExitTerminal : MonoBehaviour
     {
         _hasActivated = true;
         _playerInRange = false;
-        ItemDuplication.AllowDuplication();
+        _trackedPlayer = null;
+        ItemDuplication.AllowDuplication(this);
         AudioManager.Instance?.PlayInteract();
 
         if (HUDManager.Instance != null)

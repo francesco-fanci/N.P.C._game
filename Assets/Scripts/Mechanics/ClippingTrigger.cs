@@ -23,6 +23,8 @@ public class ClippingTrigger : MonoBehaviour
     private Material _glitchMaterial;
 
     private MeshRenderer _meshRenderer;
+    private Collider _triggerCollider;
+    private Transform _trackedPlayer;
     private Material _originalMaterial;
     private bool _playerInside;
     private bool _isClipped;
@@ -31,6 +33,15 @@ public class ClippingTrigger : MonoBehaviour
     private void Awake()
     {
         _meshRenderer = GetComponent<MeshRenderer>();
+
+        foreach (Collider col in GetComponents<Collider>())
+        {
+            if (col.isTrigger)
+            {
+                _triggerCollider = col;
+                break;
+            }
+        }
 
         if (_meshRenderer != null)
         {
@@ -56,8 +67,14 @@ public class ClippingTrigger : MonoBehaviour
 
     private void Update()
     {
+        if (_playerInside && _triggerCollider != null && !ItemDuplication.IsPlayerStillInside(_triggerCollider, _trackedPlayer))
+        {
+            ExitPlayerRange();
+            return;
+        }
+
         // Activate clipping when the player is in the trigger zone and presses E
-        if (_playerInside && !_isClipped && Input.GetKeyDown(KeyCode.E))
+        if (_playerInside && !_isClipped && (HUDManager.Instance == null || !HUDManager.Instance.IsPaused) && Input.GetKeyDown(KeyCode.E))
         {
             if (_clipRoutine != null)
             {
@@ -70,13 +87,15 @@ public class ClippingTrigger : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (!IsPlayer(other)) return;
+        Transform player = ItemDuplication.FindPlayerTransform(other);
+        if (player == null) return;
 
+        _trackedPlayer = player;
         _playerInside = true;
 
         if (_requireKeyPress)
         {
-            ItemDuplication.BlockDuplication();
+            ItemDuplication.BlockDuplication(this);
             ShowGlitchMaterial();
 
             if (HUDManager.Instance != null)
@@ -94,16 +113,22 @@ public class ClippingTrigger : MonoBehaviour
 
     private void OnTriggerExit(Collider other)
     {
-        if (!IsPlayer(other)) return;
+        if (ItemDuplication.FindPlayerTransform(other) == null) return;
+        ExitPlayerRange();
+    }
 
+    private void ExitPlayerRange()
+    {
+        bool wasInside = _playerInside;
         _playerInside = false;
+        _trackedPlayer = null;
 
         if (_requireKeyPress)
         {
-            ItemDuplication.AllowDuplication();
+            ItemDuplication.AllowDuplication(this);
             RestoreOriginalMaterial();
 
-            if (HUDManager.Instance != null)
+            if (wasInside && HUDManager.Instance != null)
             {
                 HUDManager.Instance.HidePrompt();
             }
@@ -112,17 +137,7 @@ public class ClippingTrigger : MonoBehaviour
 
     private void OnDisable()
     {
-        _playerInside = false;
-
-        if (_requireKeyPress)
-        {
-            ItemDuplication.AllowDuplication();
-
-            if (HUDManager.Instance != null)
-            {
-                HUDManager.Instance.HidePrompt();
-            }
-        }
+        ExitPlayerRange();
 
         // Restore collider and material so nothing stays broken
         if (_wallCollider != null)
@@ -202,12 +217,5 @@ public class ClippingTrigger : MonoBehaviour
         {
             _meshRenderer.sharedMaterial = _originalMaterial;
         }
-    }
-
-    // Check if the collider belongs to the player
-    private static bool IsPlayer(Collider other)
-    {
-        return other.GetComponent<CharacterController>() != null
-            || other.CompareTag("Player");
     }
 }
