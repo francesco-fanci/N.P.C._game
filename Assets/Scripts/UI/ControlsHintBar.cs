@@ -24,6 +24,7 @@ public class ControlsHintBar : MonoBehaviour
         new Hint("SPACE", "Jump"),
         new Hint("SPACE x2", "Double Jump"),
         new Hint("E / LMB", "Duplicate Crate"),
+        new Hint("Hold E", "Grab"),
         new Hint("R", "Free Crates"),
         new Hint("E", "Interact / Phase"),
         new Hint("ESC", "Pause"),

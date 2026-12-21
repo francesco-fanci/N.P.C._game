@@ -1,4 +1,4 @@
-// N.P.C. (Null Pointer Character) - Persistent audio manager for ambient drone, SFX, and listener safety
+// N.P.C. (Null Pointer Character) - Persistent audio manager for music, ambient drone, SFX, and listener safety
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -19,6 +19,19 @@ public class AudioManager : MonoBehaviour
     [SerializeField] private AudioClip _gcAlertClip;
     [SerializeField] private AudioClip _glitchClip;
 
+    [Header("Music")]
+    [SerializeField, Tooltip("Calm synth loop for the main menu.")]
+    private AudioClip _menuMusic;
+
+    [SerializeField, Tooltip("Warm fantasy loop for the rendered village (Level 01).")]
+    private AudioClip _villageMusic;
+
+    [SerializeField, Tooltip("Synthwave loop for the backstage levels (Level 02-04).")]
+    private AudioClip _backstageMusic;
+
+    [SerializeField, Range(0f, 1f)] private float _musicVolume = 0.32f;
+    [SerializeField] private float _musicFadeTime = 1.2f;
+
     [Header("Mix")]
     [SerializeField] private float _menuAmbientVolume = 0.12f;
     [SerializeField] private float _levelAmbientVolume = 0.20f;
@@ -26,6 +39,8 @@ public class AudioManager : MonoBehaviour
 
     private AudioSource _ambientSource;
     private AudioSource _sfxSource;
+    private AudioSource _musicSource;
+    private Coroutine _musicFade;
     private bool _isChaseTensionActive;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -88,6 +103,13 @@ public class AudioManager : MonoBehaviour
         _ambientSource.spatialBlend = 0f;
         _ambientSource.clip = _ambientDroneClip;
 
+        _musicSource = gameObject.AddComponent<AudioSource>();
+        _musicSource.loop = true;
+        _musicSource.playOnAwake = false;
+        _musicSource.spatialBlend = 0f;
+        _musicSource.volume = 0f;
+        _musicSource.ignoreListenerPause = true;
+
         _sfxSource = gameObject.AddComponent<AudioSource>();
         _sfxSource.loop = false;
         _sfxSource.playOnAwake = false;
@@ -101,6 +123,47 @@ public class AudioManager : MonoBehaviour
         EnsureSingleAudioListener();
         GameSettings.ApplyAll();
         UpdateAmbientForScene(scene.name);
+        UpdateMusicForScene(scene.name);
+    }
+
+    private void UpdateMusicForScene(string sceneName)
+    {
+        AudioClip clip = sceneName == "MainMenu" ? _menuMusic
+            : sceneName == "Level01_BrokenVillage" ? _villageMusic
+            : _backstageMusic;
+
+        if (_musicSource == null || clip == null) return;
+        if (_musicSource.clip == clip && _musicSource.isPlaying)
+        {
+            _musicSource.pitch = 1f;
+            return;
+        }
+
+        if (_musicFade != null) StopCoroutine(_musicFade);
+        _musicFade = StartCoroutine(CrossfadeMusic(clip));
+    }
+
+    private System.Collections.IEnumerator CrossfadeMusic(AudioClip next)
+    {
+        float start = _musicSource.volume;
+        for (float t = 0f; t < _musicFadeTime * 0.5f && _musicSource.isPlaying; t += Time.unscaledDeltaTime)
+        {
+            _musicSource.volume = Mathf.Lerp(start, 0f, t / (_musicFadeTime * 0.5f));
+            yield return null;
+        }
+
+        _musicSource.clip = next;
+        _musicSource.pitch = 1f;
+        _musicSource.volume = 0f;
+        _musicSource.Play();
+
+        for (float t = 0f; t < _musicFadeTime; t += Time.unscaledDeltaTime)
+        {
+            _musicSource.volume = Mathf.Lerp(0f, _musicVolume, t / _musicFadeTime);
+            yield return null;
+        }
+        _musicSource.volume = _musicVolume;
+        _musicFade = null;
     }
 
     private void EnsureSingleAudioListener()
@@ -144,6 +207,12 @@ public class AudioManager : MonoBehaviour
             _ambientSource.volume = _menuAmbientVolume;
             _ambientSource.pitch = 0.94f;
         }
+        else if (sceneName == "Level01_BrokenVillage")
+        {
+            // The rendered village keeps only a faint hum under the fantasy music
+            _ambientSource.volume = _levelAmbientVolume * 0.35f;
+            _ambientSource.pitch = 1.0f;
+        }
         else if (sceneName == "Level04_ServerCore")
         {
             _ambientSource.volume = _climaxAmbientVolume;
@@ -164,6 +233,10 @@ public class AudioManager : MonoBehaviour
     public void SetChaseTension(bool active)
     {
         _isChaseTensionActive = active;
+        if (_musicSource != null && _musicSource.clip == _backstageMusic)
+        {
+            _musicSource.pitch = active ? 1.12f : 1f;
+        }
         if (_ambientSource == null) return;
 
         _ambientSource.pitch = _isChaseTensionActive ? 1.18f : 1.05f;

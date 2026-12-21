@@ -1,5 +1,5 @@
 // N.P.C. (Null Pointer Character) - Item duplication glitch mechanic
-// Press E to spawn physics crates, hard capped; R frees all the active crates
+// Press E to spawn physics crates, hard capped; hold E to grab and carry one; R frees all the active crates
 
 using System;
 using System.Collections;
@@ -91,6 +91,22 @@ public class ItemDuplication : MonoBehaviour
     [SerializeField, Tooltip("Upward velocity applied when tossing a crate with Left Mouse Button.")]
     private float _tossUpwardSpeed = 2.2f;
 
+    [Header("Grab & Carry (Hold E)")]
+    [SerializeField, Tooltip("Seconds E must be held while facing a crate to grab it instead of duplicating.")]
+    private float _grabHoldTime = 0.3f;
+
+    [SerializeField, Tooltip("Maximum distance from the player to a crate that can be grabbed.")]
+    private float _grabRange = 2.4f;
+
+    [SerializeField, Tooltip("Where the centre of a carried crate is held, relative to the player root (right, up, forward). The root is at mid-body.")]
+    private Vector3 _carryHoldPoint = new Vector3(0f, -0.3f, 1.1f);
+
+    [SerializeField, Tooltip("How strongly the carried crate is pulled toward the carry point.")]
+    private float _carryStiffness = 14f;
+
+    [SerializeField, Tooltip("The crate is dropped if it gets stuck this far from the carry point.")]
+    private float _carryBreakDistance = 2.6f;
+
     // Fired every time the number of active crates changes, parameter is active crate count
     public static event Action<int> OnCrateDuplicated;
 
@@ -105,9 +121,19 @@ public class ItemDuplication : MonoBehaviour
     private bool _crateSpawnPending;
     private int _lastReportedCount;
 
+    private Rigidbody _carried;
+    private Rigidbody _grabCandidate;
+    private float _grabPressTime = -1f;
+    private bool _showingGrabPrompt;
+    private Vector3 _carriedCentreOffset;
+    private CharacterController _controller;
+
+    public bool IsCarrying => _carried != null;
+
     private void Awake()
     {
         _animator = GetComponentInChildren<Animator>();
+        _controller = GetComponent<CharacterController>();
         MaxCrates = Mathf.Max(1, _maxCrates);
     }
 
@@ -133,6 +159,13 @@ public class ItemDuplication : MonoBehaviour
 
         if (!CanDuplicate)
         {
+            _grabPressTime = -1f;
+            _showingGrabPrompt = false;
+            if (_carried != null && Input.GetMouseButtonDown(0) && Cursor.lockState == CursorLockMode.Locked)
+            {
+                ReleaseCarried(true);
+                return;
+            }
             if (Input.GetMouseButtonDown(0) && Cursor.lockState == CursorLockMode.Locked &&
                 (HUDManager.Instance == null || !HUDManager.Instance.IsPaused))
             {
@@ -141,9 +174,46 @@ public class ItemDuplication : MonoBehaviour
             return;
         }
 
+        // Carrying: E puts the crate down in front, Left Click throws it
+        if (_carried != null)
+        {
+            if (Input.GetKeyDown(KeyCode.E))
+            {
+                ReleaseCarried(false);
+            }
+            else if (Input.GetMouseButtonDown(0) && Cursor.lockState == CursorLockMode.Locked)
+            {
+                ReleaseCarried(true);
+            }
+            return;
+        }
+
+        UpdateGrabPrompt();
+
         if (Input.GetKeyDown(KeyCode.E))
         {
-            TryDuplicate(false);
+            if (_grabCandidate != null)
+            {
+                // Facing a crate: wait to see if this is a tap (duplicate) or a hold (grab)
+                _grabPressTime = Time.time;
+            }
+            else
+            {
+                TryDuplicate(false);
+            }
+        }
+        else if (_grabPressTime >= 0f)
+        {
+            if (!Input.GetKey(KeyCode.E))
+            {
+                _grabPressTime = -1f;
+                TryDuplicate(false);
+            }
+            else if (Time.time - _grabPressTime >= _grabHoldTime)
+            {
+                _grabPressTime = -1f;
+                if (_grabCandidate != null) Grab(_grabCandidate);
+            }
         }
         else if (Input.GetMouseButtonDown(0) && Cursor.lockState == CursorLockMode.Locked)
         {
@@ -154,8 +224,137 @@ public class ItemDuplication : MonoBehaviour
         }
     }
 
+    private void FixedUpdate()
+    {
+        if (_carried == null) return;
+
+        // The crate mesh pivot sits at its base, so aim the body so that its visual centre reaches the hold point
+        Vector3 target = transform.TransformPoint(_carryHoldPoint) - _carriedCentreOffset;
+        Vector3 toTarget = target - _carried.position;
+
+        if (toTarget.magnitude > _carryBreakDistance)
+        {
+            ReleaseCarried(false);
+            return;
+        }
+
+        _carried.linearVelocity = Vector3.ClampMagnitude(toTarget * _carryStiffness, 18f);
+        _carried.angularVelocity = Vector3.zero;
+        Quaternion facing = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
+        _carried.MoveRotation(Quaternion.Slerp(_carried.rotation, facing, 12f * Time.fixedDeltaTime));
+    }
+
+    // --- Grab & Carry ---
+
+    private Rigidbody FindGrabCandidate()
+    {
+        Rigidbody best = null;
+        float bestScore = float.MaxValue;
+        Vector3 origin = transform.position;
+        Vector3 forward = transform.forward;
+        forward.y = 0f;
+        forward.Normalize();
+
+        foreach (GameObject crate in _activeCrates)
+        {
+            if (crate == null) continue;
+            Vector3 toCrate = GetVisualCentre(crate) - origin;
+            float distance = toCrate.magnitude;
+            if (distance > _grabRange) continue;
+
+            Vector3 flat = new Vector3(toCrate.x, 0f, toCrate.z);
+            if (flat.sqrMagnitude > 0.01f && Vector3.Dot(forward, flat.normalized) < 0.35f) continue;
+            if (Mathf.Abs(toCrate.y) > 1.6f) continue;
+
+            Rigidbody rb = crate.GetComponent<Rigidbody>();
+            if (rb != null && distance < bestScore)
+            {
+                bestScore = distance;
+                best = rb;
+            }
+        }
+
+        return best;
+    }
+
+    private void UpdateGrabPrompt()
+    {
+        _grabCandidate = FindGrabCandidate();
+        bool show = _grabCandidate != null;
+        if (show == _showingGrabPrompt || HUDManager.Instance == null) return;
+
+        _showingGrabPrompt = show;
+        if (show) HUDManager.Instance.ShowPrompt("[Hold E] Grab Crate");
+        else HUDManager.Instance.HidePrompt();
+    }
+
+    private void Grab(Rigidbody crate)
+    {
+        _carried = crate;
+        _carriedCentreOffset = GetVisualCentre(crate.gameObject) - crate.position;
+        _carried.useGravity = false;
+        _carried.interpolation = RigidbodyInterpolation.Interpolate;
+        SetPlayerCollision(_carried, false);
+
+        if (_showingGrabPrompt && HUDManager.Instance != null)
+        {
+            HUDManager.Instance.ShowPrompt("[E] Drop   /   Left Click: Throw");
+        }
+        _showingGrabPrompt = true;
+        AudioManager.Instance?.PlayInteract();
+    }
+
+    private void ReleaseCarried(bool throwIt)
+    {
+        if (_carried == null) return;
+
+        Rigidbody crate = _carried;
+        _carried = null;
+        crate.useGravity = true;
+
+        if (throwIt)
+        {
+            Vector3 forward = transform.forward;
+            forward.y = 0f;
+            crate.linearVelocity = forward.normalized * (_tossForwardSpeed * 1.4f) + Vector3.up * _tossUpwardSpeed;
+            AudioManager.Instance?.PlayJump();
+        }
+        else
+        {
+            crate.linearVelocity = _controller != null ? _controller.velocity * 0.5f : Vector3.zero;
+        }
+
+        StartCoroutine(RestoreCollisionLater(crate));
+
+        if (_showingGrabPrompt && HUDManager.Instance != null)
+        {
+            HUDManager.Instance.HidePrompt();
+        }
+        _showingGrabPrompt = false;
+    }
+
+    private IEnumerator RestoreCollisionLater(Rigidbody crate)
+    {
+        yield return new WaitForSeconds(0.35f);
+        if (crate != null) SetPlayerCollision(crate, true);
+    }
+
+    private void SetPlayerCollision(Rigidbody crate, bool enabled)
+    {
+        if (_controller == null || crate == null) return;
+        foreach (Collider c in crate.GetComponentsInChildren<Collider>())
+        {
+            if (!c.isTrigger) Physics.IgnoreCollision(_controller, c, !enabled);
+        }
+    }
+
     private void OnDisable()
     {
+        if (_carried != null)
+        {
+            _carried.useGravity = true;
+            _carried = null;
+        }
         StopAllCoroutines();
         _crateSpawnPending = false;
     }
@@ -227,7 +426,10 @@ public class ItemDuplication : MonoBehaviour
             return;
         }
 
-        GameObject newCrate = Instantiate(_cratePrefab, FindFreeSpawnPosition(), _spawnPoint.rotation);
+        Vector3 centre = FindFreeSpawnPosition();
+        GameObject newCrate = Instantiate(_cratePrefab, centre, _spawnPoint.rotation);
+        // The crate mesh pivot is at its base: shift it so the visual centre lands on the free spot
+        newCrate.transform.position += centre - GetVisualCentre(newCrate);
 
         // Make sure it has a Rigidbody so it falls and hits pressure plates
         Rigidbody rb = newCrate.GetComponent<Rigidbody>();
@@ -261,10 +463,10 @@ public class ItemDuplication : MonoBehaviour
         Vector3 halfExtents = Vector3.one * (_crateHalfExtent * 0.95f);
 
         // Rest the crate on the ground below the spawn point
-        if (Physics.Raycast(position + Vector3.up * 0.6f, Vector3.down, out RaycastHit ground, 2f,
+        if (Physics.Raycast(position + Vector3.up * 0.6f, Vector3.down, out RaycastHit ground, 3.5f,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
         {
-            position.y = Mathf.Max(position.y, ground.point.y + _crateHalfExtent + 0.02f);
+            position.y = ground.point.y + _crateHalfExtent + 0.02f;
         }
 
         for (int i = 0; i < 4; i++)
@@ -280,6 +482,12 @@ public class ItemDuplication : MonoBehaviour
         return position;
     }
 
+    private static Vector3 GetVisualCentre(GameObject crate)
+    {
+        Renderer r = crate.GetComponentInChildren<Renderer>();
+        return r != null ? r.bounds.center : crate.transform.position;
+    }
+
     // Garbage collection: removes every active crate and frees the memory meter
     public void FreeAllCrates()
     {
@@ -288,6 +496,7 @@ public class ItemDuplication : MonoBehaviour
             return;
         }
 
+        _carried = null;
         foreach (GameObject crate in _activeCrates)
         {
             if (crate != null)

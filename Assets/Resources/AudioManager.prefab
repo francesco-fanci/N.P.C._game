@@ -53,6 +53,11 @@ MonoBehaviour:
   _interactClip: {fileID: 8300000, guid: 9cfda3bcf97f3dde944922926d8fe607, type: 3}
   _gcAlertClip: {fileID: 8300000, guid: bf1d1cff046e5ada09e2e25df17d8241, type: 3}
   _glitchClip: {fileID: 8300000, guid: 5e927b68cdb3c1028b6ae225102173fc, type: 3}
+  _menuMusic: {fileID: 8300000, guid: cc454f5e4a01b4b72ad5264cbd0426c7, type: 3}
+  _villageMusic: {fileID: 8300000, guid: 7fb88fd52220d48faa90ea73c7c21c48, type: 3}
+  _backstageMusic: {fileID: 8300000, guid: 76a733649a8114ff4b0763c65b3d84ad, type: 3}
+  _musicVolume: 0.32
+  _musicFadeTime: 1.2
   _menuAmbientVolume: 0.12
   _levelAmbientVolume: 0.2
   _climaxAmbientVolume: 0.28
