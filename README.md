@@ -83,5 +83,4 @@ Assets/
 ## Third-party resources
 
 - Characters and animations: [Mixamo](https://www.mixamo.com) (Adobe)
-- Fantasy village props: free packages from the Unity Asset Store
 - Font: Orbitron (SIL Open Font License, see `Assets/UI/Fonts/OFL.txt`)
