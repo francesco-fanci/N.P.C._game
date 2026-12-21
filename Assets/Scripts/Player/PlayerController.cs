@@ -86,6 +86,12 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
+        if (HUDManager.Instance != null && HUDManager.Instance.IsPaused)
+        {
+            _jumpRequested = false;
+            return;
+        }
+
         UpdateGroundCheck();
         HandleJumpInput();
         HandleMovement();

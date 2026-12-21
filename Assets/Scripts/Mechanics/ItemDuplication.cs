@@ -63,6 +63,11 @@ public class ItemDuplication : MonoBehaviour
 
     private void Update()
     {
+        if (HUDManager.Instance != null && HUDManager.Instance.IsPaused)
+        {
+            return;
+        }
+
         if (!CanDuplicate)
         {
             if (Input.GetMouseButtonDown(0) && Cursor.lockState == CursorLockMode.Locked &&
@@ -84,6 +89,12 @@ public class ItemDuplication : MonoBehaviour
                 TryDuplicate(true);
             }
         }
+    }
+
+    private void OnDisable()
+    {
+        StopAllCoroutines();
+        _crateSpawnPending = false;
     }
 
     private void OnDestroy()

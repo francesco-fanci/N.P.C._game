@@ -802,7 +802,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "<color=#EF4444>\u25CF [CRITICAL ALERT]</color>  <color=#FBBF24>SERVER
+  m_text: "<color=#EF4444>[!] [CRITICAL ALERT]</color>  <color=#FBBF24>SERVER
     DECOMMISSION IMMINENT // NODE_04 [EU]</color>"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1449,7 +1449,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <color=#64748B>v0.8.2 // EVI ENGINE VERTICAL SLICE // NODE_04</color>
+  m_text: <color=#64748B>v1.0.0 // EVI ENGINE VERTICAL SLICE // NODE_04</color>
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: d98b1e4ebeeb76f4b9dc8feb10172fbd, type: 2}
   m_sharedMaterial: {fileID: -8998608196953111276, guid: d98b1e4ebeeb76f4b9dc8feb10172fbd, type: 2}
@@ -2861,8 +2861,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "<color=#10B981>\u25CF ONLINE</color>  <color=#64748B>//  SERVER: ELDORIA_EU_04 
-    //  RAM LEAK: 18%  //  BUILD: v0.8.2-SLICED</color>"
+  m_text: "<color=#10B981>[ONLINE]</color>  <color=#64748B>//  SERVER: ELDORIA_EU_04 
+    //  RAM LEAK: 18%  //  BUILD: v1.0.0-FINAL</color>"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -2991,7 +2991,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "<b><color=#00F0FF>\u25C6  CONTROLS & EXPLOITS MANUAL  \u25C6</color></b>"
+  m_text: "<b><color=#00F0FF>::  CONTROLS & EXPLOITS MANUAL  ::</color></b>"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -3123,16 +3123,16 @@ MonoBehaviour:
   m_text: "<color=#38BDF8><b>[ BASIC ENGINE CONTROLS ]</b></color>\\n  \u2022 <color=#00F0FF><b>WASD</b></color>
     : Move Character (Camera-relative)\\n  \u2022 <color=#00F0FF><b>MOUSE</b></color>
     : Orbital Camera Rotation\\n  \u2022 <color=#00F0FF><b>LEFT SHIFT</b></color>
-    : Sprint Acceleration\\n  \u2022 <color=#00F0FF><b>SPACE</b></color> : Jump\\n 
-    \u2022 <color=#00F0FF><b>ESC</b></color> : Pause Menu / Return to Desktop\\n\\n<color=#FBBF24><b>[
-    DIEGETIC ENGINE EXPLOITS ]</b></color>\\n  \u2022 <color=#FBBF24><b>[E] ITEM
-    DUPLICATION</b></color> : Clones physics crates (max 5) to stack stairs & reach
-    high ledges.\\n  \u2022 <color=#34D399><b>COYOTE JUMP (\\\"False Jump\\\")</b></color>
-    : 0.2s grace buffer allows jumping mid-air after walking off edges.\\n  \u2022
-    <color=#FF007F><b>WALL PHASING</b></color> : Push into missing-texture magenta
-    seams (<color=#FF007F>#FF00FF</color>) to clip out-of-bounds.\\n  \u2022 <color=#38BDF8><b>[E]
-    INTERACTION</b></color> : Read corrupted server logs and decode NPC dialogue
-    strings."
+    : Sprint Acceleration\\n  \u2022 <color=#00F0FF><b>SPACE / SPACE x2</b></color>
+    : Jump / Double Jump\\n  \u2022 <color=#00F0FF><b>ESC</b></color> : Pause
+    Menu / System Settings\\n\\n<color=#FBBF24><b>[ DIEGETIC ENGINE EXPLOITS ]</b></color>\\n  \u2022
+    <color=#FBBF24><b>[E] / [LEFT CLICK] DUPLICATION</b></color> : Clones or tosses
+    physics crates (max 5) to stack stairs & weigh down plates.\\n  \u2022 <color=#34D399><b>COYOTE
+    JUMP (\\\"False Jump\\\")</b></color> : 0.2s grace buffer allows jumping mid-air
+    after walking off edges.\\n  \u2022 <color=#FF007F><b>WALL PHASING</b></color>
+    : Approach magenta glitch seams (<color=#FF007F>#FF00FF</color>) and press
+    [E] to clip out-of-bounds.\\n  \u2022 <color=#38BDF8><b>[E] INTERACTION</b></color>
+    : Read developer crash logs and activate datacenter terminals."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -3516,7 +3516,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "<b><color=#00F0FF>\u25C6  DEVELOPMENT TEAM & CREDITS  \u25C6</color></b>"
+  m_text: "<b><color=#00F0FF>::  DEVELOPMENT TEAM & CREDITS  ::</color></b>"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -3646,17 +3646,18 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_text: "<color=#38BDF8><b>[ VIDEO GAME DEVELOPMENT TEAM ]</b></color>\n  \u2022
-    <color=#00F0FF><b>Francesco Paolo Fanci</b></color>  \u2014 Programming & Technical
-    Architecture\n  \u2022 <color=#00F0FF><b>Alessio Brighenti</b></color>  \u2014
-    Level Design & Visual Polish\n\n<color=#FBBF24><b>[ COURSE & PROJECT SPECIFICATIONS
-    ]</b></color>\n  \u2022 <b>Academic Course :</b> Desarrollo de Videojuegos\n 
-    \u2022 <b>Project Title :</b> N.P.C. (Null Pointer Character)\n  \u2022 <b>Target
-    Demo :</b> Preliminary Delivery // First Level\n\n<color=#10B981><b>[ SYNOPSIS
-    & DIEGETIC CONTEXT ]</b></color>\n  \u2022 <b>Location :</b> Frankfurt Datacenter
-    \u2014 Node #04 [EU]\n  \u2022 <b>Context :</b> An unchecked memory leak grants
-    conscious agency to <b>Merchant_04.npc</b> inside a dying 2012 fantasy MMORPG.
-    Master engine bugs, duplicate crates, and phase through corrupted seams before
-    total wipeout."
+    <color=#00F0FF><b>Francesco Paolo Fanci</b></color>  - Lead Game Design & Level Architecture\n  \u2022
+    <color=#00F0FF><b>Alessandro Arellano Altuna</b></color>  - Gameplay Programming & Mechanics\n  \u2022
+    <color=#00F0FF><b>Islam Taouri</b></color>  - AI, Systems & Progression Architecture\n  \u2022
+    <color=#00F0FF><b>Alessio Brighenti</b></color>  - 3D Character Model, UI/UX & Technical Art\n\n<color=#FBBF24><b>[
+    COURSE & PROJECT SPECIFICATIONS ]</b></color>\n  \u2022 <b>Academic Course :</b>
+    Desarrollo de Videojuegos\n  \u2022 <b>Project Title :</b> N.P.C. (Null Pointer
+    Character)\n  \u2022 <b>Build Version :</b> Final Delivery // Sectors 01 - 04\n\n<color=#10B981><b>[
+    SYNOPSIS & DIEGETIC CONTEXT ]</b></color>\n  \u2022 <b>Location :</b> Frankfurt
+    Datacenter - Node #04 [EU]\n  \u2022 <b>Context :</b> An unchecked memory leak
+    grants conscious agency to <b>Merchant_04.npc</b> inside a dying 2012 fantasy
+    MMORPG. Master engine bugs, duplicate crates, and escape through the Server Core
+    before total wipeout."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

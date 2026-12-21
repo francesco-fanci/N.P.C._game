@@ -101,6 +101,7 @@ public class HUDManager : MonoBehaviour
 
     private bool _isPaused = false;
     private bool _isGameOver = false;
+    private int _lastUnpausedFrame = -1;
     private GameObject _settingsModal;
     private const string DefaultPrompt = "[E] Duplicate Crate / Exploit";
 
@@ -111,7 +112,12 @@ public class HUDManager : MonoBehaviour
 
     public bool IsPaused
     {
-        get { return _isPaused || _isGameOver; }
+        get
+        {
+            return _isPaused || _isGameOver ||
+                   (_prologueModal != null && _prologueModal.activeSelf) ||
+                   Time.frameCount == _lastUnpausedFrame;
+        }
     }
 
     private void Awake()
@@ -450,6 +456,11 @@ public class HUDManager : MonoBehaviour
             _settingsModal.SetActive(false);
         }
 
+        if (!_isPaused)
+        {
+            _lastUnpausedFrame = Time.frameCount;
+        }
+
         Cursor.lockState = _isPaused ? CursorLockMode.None : CursorLockMode.Locked;
         Cursor.visible = _isPaused;
     }
@@ -575,6 +586,7 @@ public class HUDManager : MonoBehaviour
     public void ClosePrologue()
     {
         AudioManager.Instance?.PlayUIClick();
+        _lastUnpausedFrame = Time.frameCount;
         if (_prologueModal != null)
         {
             _prologueModal.SetActive(false);
