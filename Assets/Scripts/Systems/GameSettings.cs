@@ -80,40 +80,49 @@ public static class GameSettings
         }
 
         TMP_FontAsset font = Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF");
+        TMP_FontAsset titleFont = Resources.Load<TMP_FontAsset>("Fonts/Orbitron SDF");
+        if (titleFont == null) titleFont = font;
+        Sprite panelSprite = Resources.Load<Sprite>("UI/UI_PanelRounded");
+        Sprite outlineSprite = Resources.Load<Sprite>("UI/UI_PanelOutline");
 
         // Full-screen dim backdrop
-        GameObject modal = CreatePanel("SettingsModal", canvasRoot, new Color(0.01f, 0.02f, 0.05f, 0.88f), true);
+        GameObject modal = CreatePanel("SettingsModal", canvasRoot, new Color(0.008f, 0.016f, 0.035f, 0.78f), true);
         RectTransform modalRect = modal.GetComponent<RectTransform>();
         modalRect.anchorMin = Vector2.zero;
         modalRect.anchorMax = Vector2.one;
         modalRect.sizeDelta = Vector2.zero;
 
         // Centered card
-        GameObject card = CreatePanel("SettingsCard", modal.transform, new Color(0.02f, 0.05f, 0.10f, 0.98f), true);
+        GameObject card = CreatePanel("SettingsCard", modal.transform, new Color(0.035f, 0.055f, 0.10f, 0.98f), true);
         RectTransform cardRect = card.GetComponent<RectTransform>();
         cardRect.anchorMin = new Vector2(0.5f, 0.5f);
         cardRect.anchorMax = new Vector2(0.5f, 0.5f);
-        cardRect.sizeDelta = new Vector2(600f, 380f);
+        cardRect.sizeDelta = new Vector2(640f, 440f);
+        MakeSliced(card.GetComponent<Image>(), panelSprite);
 
-        // Top cyan accent bar
-        GameObject topBar = CreatePanel("TopBar", card.transform, new Color(0f, 0.94f, 1f, 1f), false);
-        RectTransform barRect = topBar.GetComponent<RectTransform>();
-        barRect.anchorMin = new Vector2(0f, 1f);
-        barRect.anchorMax = new Vector2(1f, 1f);
-        barRect.pivot = new Vector2(0.5f, 1f);
-        barRect.anchoredPosition = Vector2.zero;
-        barRect.sizeDelta = new Vector2(0f, 4f);
+        GameObject border = CreatePanel("Border", card.transform, new Color(0.13f, 0.83f, 0.93f, 0.16f), false);
+        RectTransform borderRect = border.GetComponent<RectTransform>();
+        borderRect.anchorMin = Vector2.zero;
+        borderRect.anchorMax = Vector2.one;
+        borderRect.sizeDelta = Vector2.zero;
+        MakeSliced(border.GetComponent<Image>(), outlineSprite);
 
-        // Title
-        CreateLabel("SettingsTitle", card.transform, font,
-            "<b><color=#00F0FF>[ SYSTEM SETTINGS // AUDIO & INPUT ]</color></b>",
-            20f, new Vector2(0f, 138f), new Vector2(540f, 40f), TextAlignmentOptions.Center);
+        // Title + accent rule
+        TextMeshProUGUI title = CreateLabel("SettingsTitle", card.transform, titleFont, "SETTINGS",
+            30f, new Vector2(0f, 168f), new Vector2(528f, 48f), TextAlignmentOptions.Left);
+        title.fontStyle = FontStyles.Bold;
+        title.characterSpacing = 12f;
+
+        GameObject rule = CreatePanel("TitleRule", card.transform, new Color(0.13f, 0.83f, 0.93f, 1f), false);
+        RectTransform ruleRect = rule.GetComponent<RectTransform>();
+        ruleRect.anchoredPosition = new Vector2(-236f, 132f);
+        ruleRect.sizeDelta = new Vector2(56f, 3f);
 
         // Volume row
         TextMeshProUGUI volValueText = null;
         Image volFill = null;
         CreateSettingRow(
-            "VolumeRow", card.transform, font, new Vector2(0f, 52f),
+            "VolumeRow", card.transform, font, new Vector2(0f, 62f),
             "MASTER VOLUME",
             out volValueText, out volFill,
             () => { MasterVolume = Mathf.Round((MasterVolume - 0.1f) * 10f) / 10f; },
@@ -124,7 +133,7 @@ public static class GameSettings
         TextMeshProUGUI sensValueText = null;
         Image sensFill = null;
         CreateSettingRow(
-            "SensitivityRow", card.transform, font, new Vector2(0f, -34f),
+            "SensitivityRow", card.transform, font, new Vector2(0f, -32f),
             "MOUSE SENSITIVITY",
             out sensValueText, out sensFill,
             () => { MouseSensitivity = Mathf.Round((MouseSensitivity - 0.25f) * 4f) / 4f; },
@@ -152,19 +161,9 @@ public static class GameSettings
         }
 
         // Bottom buttons
-        Button resetBtn = CreateButton("Button_ResetSettings", card.transform, font,
-            "[ RESET DEFAULTS ]", new Vector2(-125f, -135f), new Vector2(220f, 42f),
-            new Color(0.12f, 0.18f, 0.26f, 0.95f));
-        resetBtn.onClick.AddListener(() =>
-        {
-            AudioManager.Instance?.PlayUIClick();
-            ResetToDefaults();
-            refreshUI();
-        });
-
-        Button closeBtn = CreateButton("Button_CloseSettings", card.transform, font,
-            "<b>[ CLOSE ]</b>", new Vector2(125f, -135f), new Vector2(220f, 42f),
-            new Color(0.08f, 0.26f, 0.36f, 0.95f));
+        Button closeBtn = CreateButton("Button_CloseSettings", card.transform, titleFont,
+            "BACK", new Vector2(-148f, -164f), new Vector2(260f, 56f), Color.clear);
+        StyleMenuButton(closeBtn, false);
         closeBtn.onClick.AddListener(() =>
         {
             AudioManager.Instance?.PlayUIClick();
@@ -172,9 +171,29 @@ public static class GameSettings
             onClosed?.Invoke();
         });
 
+        Button resetBtn = CreateButton("Button_ResetSettings", card.transform, titleFont,
+            "RESET", new Vector2(148f, -164f), new Vector2(260f, 56f), Color.clear);
+        StyleMenuButton(resetBtn, true);
+        resetBtn.onClick.AddListener(() =>
+        {
+            AudioManager.Instance?.PlayUIClick();
+            ResetToDefaults();
+            refreshUI();
+        });
+
         refreshUI();
         modal.SetActive(false);
         return modal;
+    }
+
+    /// <summary>Puts keyboard focus on the BACK button so W/S + Enter work as soon as the modal opens.</summary>
+    public static void FocusDefaultButton(GameObject modal)
+    {
+        if (modal == null || UnityEngine.EventSystems.EventSystem.current == null) return;
+        Transform back = modal.transform.Find("SettingsCard/Button_CloseSettings");
+        if (back == null) return;
+        UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
+        UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(back.gameObject);
     }
 
     public static void RefreshSettingsModal(GameObject modal)
@@ -207,24 +226,27 @@ public static class GameSettings
         rect.anchoredPosition = anchoredPos;
         rect.sizeDelta = new Vector2(520f, 64f);
 
-        CreateLabel("Label", row.transform, font, label, 15f,
+        TextMeshProUGUI rowLabel = CreateLabel("Label", row.transform, font, label, 16f,
             new Vector2(-145f, 16f), new Vector2(220f, 26f), TextAlignmentOptions.Left);
+        rowLabel.characterSpacing = 3f;
+        rowLabel.color = new Color(0.80f, 0.85f, 0.91f, 1f);
 
         valueText = CreateLabel("ValueText", row.transform, font, "100%", 15f,
             new Vector2(180f, 16f), new Vector2(140f, 26f), TextAlignmentOptions.Right);
-        valueText.color = new Color(0.22f, 0.94f, 1f, 1f);
+        valueText.color = new Color(0.13f, 0.83f, 0.93f, 1f);
 
         Button minusBtn = CreateButton("BtnMinus", row.transform, font, "-",
-            new Vector2(-225f, -14f), new Vector2(44f, 32f), new Color(0.10f, 0.20f, 0.32f, 0.95f));
+            new Vector2(-225f, -14f), new Vector2(40f, 36f), new Color(1f, 1f, 1f, 0.06f));
+        MakeSliced(minusBtn.GetComponent<Image>(), Resources.Load<Sprite>("UI/UI_ButtonRounded"));
         minusBtn.onClick.AddListener(() => onDecrease?.Invoke());
 
         // Progress bar background & fill
-        GameObject barBg = CreatePanel("BarBg", row.transform, new Color(0.08f, 0.12f, 0.18f, 1f), false);
+        GameObject barBg = CreatePanel("BarBg", row.transform, new Color(1f, 1f, 1f, 0.08f), false);
         RectTransform bgRect = barBg.GetComponent<RectTransform>();
         bgRect.anchoredPosition = new Vector2(0f, -14f);
-        bgRect.sizeDelta = new Vector2(380f, 14f);
+        bgRect.sizeDelta = new Vector2(380f, 8f);
 
-        GameObject fillObj = CreatePanel("BarFill", barBg.transform, new Color(0f, 0.85f, 1f, 1f), false);
+        GameObject fillObj = CreatePanel("BarFill", barBg.transform, new Color(0.13f, 0.83f, 0.93f, 1f), false);
         RectTransform fillRect = fillObj.GetComponent<RectTransform>();
         fillRect.anchorMin = Vector2.zero;
         fillRect.anchorMax = Vector2.one;
@@ -236,8 +258,35 @@ public static class GameSettings
         barFill.fillMethod = Image.FillMethod.Horizontal;
 
         Button plusBtn = CreateButton("BtnPlus", row.transform, font, "+",
-            new Vector2(225f, -14f), new Vector2(44f, 32f), new Color(0.10f, 0.20f, 0.32f, 0.95f));
+            new Vector2(225f, -14f), new Vector2(40f, 36f), new Color(1f, 1f, 1f, 0.06f));
+        MakeSliced(plusBtn.GetComponent<Image>(), Resources.Load<Sprite>("UI/UI_ButtonRounded"));
         plusBtn.onClick.AddListener(() => onIncrease?.Invoke());
+    }
+
+    private static void MakeSliced(Image image, Sprite sprite)
+    {
+        if (image == null || sprite == null) return;
+        image.sprite = sprite;
+        image.type = Image.Type.Sliced;
+    }
+
+    // Same look as the main / pause menu buttons: transparent until focused, accent bar on the left
+    private static void StyleMenuButton(Button button, bool danger)
+    {
+        MakeSliced(button.GetComponent<Image>(), Resources.Load<Sprite>("UI/UI_ButtonRounded"));
+        TextMeshProUGUI label = button.GetComponentInChildren<TextMeshProUGUI>();
+        if (label != null)
+        {
+            label.fontSize = 20f;
+            label.fontStyle = FontStyles.Normal;
+            label.characterSpacing = 8f;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.alignment = TextAlignmentOptions.MidlineLeft;
+            label.rectTransform.offsetMin = new Vector2(28f, 0f);
+            label.rectTransform.offsetMax = new Vector2(-28f, 0f);
+        }
+        MenuButtonFX fx = button.gameObject.AddComponent<MenuButtonFX>();
+        fx.SetAccent(danger ? MenuButtonFX.Accent.Danger : MenuButtonFX.Accent.Cyan);
     }
 
     private static Sprite _cachedWhiteSprite;
@@ -294,8 +343,11 @@ public static class GameSettings
         Button btn = go.AddComponent<Button>();
         ColorBlock colors = btn.colors;
         colors.normalColor = normalColor;
-        colors.highlightedColor = new Color(normalColor.r + 0.12f, normalColor.g + 0.18f, normalColor.b + 0.25f, 1f);
-        colors.pressedColor = new Color(normalColor.r * 0.6f, normalColor.g * 0.6f, normalColor.b * 0.6f, 1f);
+        colors.normalColor = Color.white;
+        colors.highlightedColor = new Color(1.6f, 2.4f, 2.6f, 1f);
+        colors.selectedColor = colors.highlightedColor;
+        colors.pressedColor = new Color(0.6f, 0.6f, 0.6f, 1f);
+        colors.colorMultiplier = 2f;
         btn.colors = colors;
 
         TextMeshProUGUI txt = CreateLabel("Text", go.transform, font, label, 16f, Vector2.zero, size, TextAlignmentOptions.Center);

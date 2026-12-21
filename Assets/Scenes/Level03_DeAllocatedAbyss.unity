@@ -11313,10 +11313,6 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: 41.0
       objectReference: {fileID: 0}
-    - target: {fileID: 8918911906595657584, guid: 61c79bcde47344e68a4e5d32dff8afda, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: c201a1b2c3d4e5f6a7b8c9d0e1f2a303, type: 2}
     - target: {fileID: 4174107504341581253, guid: 61c79bcde47344e68a4e5d32dff8afda, type: 3}
       propertyPath: _logTitle
       value: CRASH_LOG_2012_SECTOR03.TXT

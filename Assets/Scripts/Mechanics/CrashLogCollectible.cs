@@ -1,5 +1,6 @@
 // N.P.C. (Null Pointer Character) - Collectible crash log pickup
-// Rotates and bobs in the world, press E to read the developer note
+// A holographic log file floating in the world: it always faces the camera, sways and bobs.
+// Press E to read the developer note.
 
 using UnityEngine;
 
@@ -27,11 +28,16 @@ public class CrashLogCollectible : MonoBehaviour
     private string _objectiveOnAcquire = "EXPLOIT ACQUIRED: Stone wall at Z > 35 has unbaked collision. Phase through it into the backstage.";
 
     [Header("Visual Animation")]
-    [SerializeField] private float _rotationSpeed = 60f;
-    [SerializeField] private float _bobSpeed = 2f;
-    [SerializeField] private float _bobHeight = 0.15f;
+    [SerializeField, Tooltip("Child that holds the hologram. Only this moves, so the trigger stays still.")]
+    private Transform _visual;
+    [SerializeField, Tooltip("Max yaw (degrees) of the gentle left/right sway around the camera-facing direction.")]
+    private float _swayAngle = 12f;
+    [SerializeField] private float _swaySpeed = 0.9f;
+    [SerializeField] private float _bobSpeed = 1.6f;
+    [SerializeField] private float _bobHeight = 0.12f;
 
-    private Vector3 _startPos;
+    private Transform _camera;
+    private float _phase;
     private Collider _triggerCollider;
     private Transform _trackedPlayer;
     private bool _playerInRange = false;
@@ -48,15 +54,15 @@ public class CrashLogCollectible : MonoBehaviour
 
     private void Start()
     {
-        _startPos = transform.position;
+        if (_visual == null) _visual = transform;
+        if (Camera.main != null) _camera = Camera.main.transform;
+        // Different logs should not float in sync
+        _phase = (transform.position.x * 0.37f + transform.position.z * 0.21f) % (Mathf.PI * 2f);
     }
 
     private void Update()
     {
-        // Idle animation: spin and bob up/down
-        transform.Rotate(Vector3.up, _rotationSpeed * Time.deltaTime, Space.World);
-        float newY = _startPos.y + Mathf.Sin(Time.time * _bobSpeed) * _bobHeight;
-        transform.position = new Vector3(_startPos.x, newY, _startPos.z);
+        AnimateHologram();
 
         if (_playerInRange && !ItemDuplication.IsPlayerStillInside(_triggerCollider, _trackedPlayer))
         {
@@ -68,6 +74,25 @@ public class CrashLogCollectible : MonoBehaviour
         {
             ToggleLog();
         }
+    }
+
+    // Faces the camera (yaw only), with a slow sway and a soft vertical bob
+    private void AnimateHologram()
+    {
+        if (_visual == null || _visual == transform) return;
+        if (_camera == null && Camera.main != null) _camera = Camera.main.transform;
+
+        float t = Time.time + _phase;
+        _visual.position = transform.position + Vector3.up * (Mathf.Sin(t * _bobSpeed) * _bobHeight);
+
+        if (_camera == null) return;
+        Vector3 toCamera = _visual.position - _camera.position;
+        toCamera.y = 0f;
+        if (toCamera.sqrMagnitude < 0.0001f) return;
+
+        Quaternion facing = Quaternion.LookRotation(toCamera.normalized, Vector3.up);
+        float sway = Mathf.Sin(t * _swaySpeed) * _swayAngle;
+        _visual.rotation = facing * Quaternion.Euler(0f, sway, 0f);
     }
 
     private void ToggleLog()

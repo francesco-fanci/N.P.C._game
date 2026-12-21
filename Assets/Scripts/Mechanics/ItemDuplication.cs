@@ -1,5 +1,5 @@
 // N.P.C. (Null Pointer Character) - Item duplication glitch mechanic
-// Press E to spawn physics crates, capped with recycling of the oldest one
+// Press E to spawn physics crates, hard capped; R frees all the active crates
 
 using System;
 using System.Collections;
@@ -75,6 +75,12 @@ public class ItemDuplication : MonoBehaviour
     [SerializeField, Tooltip("Maximum number of active crates allowed at once.")]
     private int _maxCrates = 5;
 
+    [SerializeField, Tooltip("Half size of a crate, used to find a free spot before spawning.")]
+    private float _crateHalfExtent = 0.53f;
+
+    [SerializeField, Tooltip("Crates falling this far below the player are released automatically.")]
+    private float _fallCleanupDepth = 40f;
+
     [SerializeField, Tooltip("Cooldown in seconds between duplication attempts.")]
     private float _cooldown = 0.5f;
 
@@ -85,23 +91,43 @@ public class ItemDuplication : MonoBehaviour
     [SerializeField, Tooltip("Upward velocity applied when tossing a crate with Left Mouse Button.")]
     private float _tossUpwardSpeed = 2.2f;
 
-    // Fired every time a crate is duplicated, parameter is active crate count
+    // Fired every time the number of active crates changes, parameter is active crate count
     public static event Action<int> OnCrateDuplicated;
+
+    // Fired when the player tries to duplicate while the cap is already reached
+    public static event Action OnCrateLimitReached;
+
+    public static int MaxCrates { get; private set; } = 5;
 
     private readonly List<GameObject> _activeCrates = new List<GameObject>();
     private float _lastDuplicateTime = Mathf.NegativeInfinity;
     private Animator _animator;
     private bool _crateSpawnPending;
+    private int _lastReportedCount;
 
     private void Awake()
     {
         _animator = GetComponentInChildren<Animator>();
+        MaxCrates = Mathf.Max(1, _maxCrates);
+    }
+
+    private void Start()
+    {
+        OnCrateDuplicated?.Invoke(0);
     }
 
     private void Update()
     {
         if (HUDManager.Instance != null && HUDManager.Instance.IsPaused)
         {
+            return;
+        }
+
+        RefreshCrateCount();
+
+        if (Input.GetKeyDown(KeyCode.R))
+        {
+            FreeAllCrates();
             return;
         }
 
@@ -154,6 +180,15 @@ public class ItemDuplication : MonoBehaviour
             return;
         }
 
+        // Hard cap: no new crate until one is released
+        if (GetActiveCrateCount() >= _maxCrates)
+        {
+            _lastDuplicateTime = Time.time;
+            AudioManager.Instance?.PlayError();
+            OnCrateLimitReached?.Invoke();
+            return;
+        }
+
         _lastDuplicateTime = Time.time;
         _animator?.SetTrigger("SpawnCrate");
         _crateSpawnPending = true;
@@ -186,20 +221,13 @@ public class ItemDuplication : MonoBehaviour
 
     private void SpawnCrate(bool tossForward)
     {
-        _activeCrates.RemoveAll(c => c == null);
-
-        if (_activeCrates.Count >= _maxCrates)
+        if (GetActiveCrateCount() >= _maxCrates)
         {
-            GameObject oldest = _activeCrates[0];
-            _activeCrates.RemoveAt(0);
-
-            if (oldest != null)
-            {
-                Destroy(oldest);
-            }
+            OnCrateLimitReached?.Invoke();
+            return;
         }
 
-        GameObject newCrate = Instantiate(_cratePrefab, _spawnPoint.position, _spawnPoint.rotation);
+        GameObject newCrate = Instantiate(_cratePrefab, FindFreeSpawnPosition(), _spawnPoint.rotation);
 
         // Make sure it has a Rigidbody so it falls and hits pressure plates
         Rigidbody rb = newCrate.GetComponent<Rigidbody>();
@@ -207,6 +235,7 @@ public class ItemDuplication : MonoBehaviour
         {
             rb = newCrate.AddComponent<Rigidbody>();
         }
+        rb.maxDepenetrationVelocity = 2f;
 
         if (tossForward)
         {
@@ -220,7 +249,82 @@ public class ItemDuplication : MonoBehaviour
 
         PlayDuplicationEffect(newCrate);
 
+        _lastReportedCount = _activeCrates.Count;
         OnCrateDuplicated?.Invoke(_activeCrates.Count);
+    }
+
+    // Lifts the spawn position off the ground and on top of any crate already standing there,
+    // so the physics engine never has to push overlapping bodies apart (which could launch them through the floor)
+    private Vector3 FindFreeSpawnPosition()
+    {
+        Vector3 position = _spawnPoint.position;
+        Vector3 halfExtents = Vector3.one * (_crateHalfExtent * 0.95f);
+
+        // Rest the crate on the ground below the spawn point
+        if (Physics.Raycast(position + Vector3.up * 0.6f, Vector3.down, out RaycastHit ground, 2f,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+        {
+            position.y = Mathf.Max(position.y, ground.point.y + _crateHalfExtent + 0.02f);
+        }
+
+        for (int i = 0; i < 4; i++)
+        {
+            if (!Physics.CheckBox(position, halfExtents, _spawnPoint.rotation,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            {
+                break;
+            }
+            position.y += _crateHalfExtent * 2f + 0.02f;
+        }
+
+        return position;
+    }
+
+    // Garbage collection: removes every active crate and frees the memory meter
+    public void FreeAllCrates()
+    {
+        if (GetActiveCrateCount() == 0)
+        {
+            return;
+        }
+
+        foreach (GameObject crate in _activeCrates)
+        {
+            if (crate != null)
+            {
+                Destroy(crate);
+            }
+        }
+
+        _activeCrates.Clear();
+        AudioManager.Instance?.PlayDuplicate();
+        _lastReportedCount = 0;
+        OnCrateDuplicated?.Invoke(0);
+    }
+
+    // Keeps the HUD in sync when crates disappear for other reasons (falling out of the level, destroyed by hazards)
+    private void RefreshCrateCount()
+    {
+        float killHeight = transform.position.y - _fallCleanupDepth;
+        for (int i = _activeCrates.Count - 1; i >= 0; i--)
+        {
+            GameObject crate = _activeCrates[i];
+            if (crate == null)
+            {
+                _activeCrates.RemoveAt(i);
+            }
+            else if (crate.transform.position.y < killHeight)
+            {
+                _activeCrates.RemoveAt(i);
+                Destroy(crate);
+            }
+        }
+
+        if (_activeCrates.Count != _lastReportedCount)
+        {
+            _lastReportedCount = _activeCrates.Count;
+            OnCrateDuplicated?.Invoke(_lastReportedCount);
+        }
     }
 
     // Returns how many crates are currently alive

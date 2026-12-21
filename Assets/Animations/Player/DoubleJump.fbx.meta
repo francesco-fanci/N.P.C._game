@@ -36,7 +36,7 @@ ModelImporter:
       takeName: mixamo.com
       internalID: -203655887218126122
       firstFrame: 0
-      lastFrame: 25
+      lastFrame: 36
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -46,10 +46,10 @@ ModelImporter:
       loopTime: 0
       loopBlend: 0
       loopBlendOrientation: 1
-      loopBlendPositionY: 1
+      loopBlendPositionY: 0
       loopBlendPositionXZ: 1
       keepOriginalOrientation: 1
-      keepOriginalPositionY: 1
+      keepOriginalPositionY: 0
       keepOriginalPositionXZ: 1
       heightFromFeet: 0
       mirror: 0
@@ -113,267 +113,7 @@ ModelImporter:
   humanDescription:
     serializedVersion: 3
     human: []
-    skeleton:
-    - name: Ranger(Clone)
-      parentName: 
-      position: {x: 0, y: 0, z: 0}
-      rotation: {x: 0, y: 0, z: 0, w: 1}
-      scale: {x: 1, y: 1, z: 1}
-    - name: CharacterArmature
-      parentName: Ranger(Clone)
-      position: {x: -0.0033997938, y: -0.00096939085, z: 0.0072657405}
-      rotation: {x: -0.7071067, y: -0.000000061836616, z: 0.000000058288624, w: 0.7071068}
-      scale: {x: 100, y: 100, z: 100}
-    - name: Root
-      parentName: CharacterArmature
-      position: {x: 0.000013114691, y: 0.0000011468419, z: -0.000024153696}
-      rotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
-      scale: {x: 1, y: 0.99999994, z: 0.99999994}
-    - name: Body
-      parentName: Root
-      position: {x: -0.000021530235, y: 0.0110995965, z: 0.0007522926}
-      rotation: {x: 0, y: -0, z: -0, w: 1}
-      scale: {x: 1, y: 1.0000001, z: 1.0000001}
-    - name: Hips
-      parentName: Body
-      position: {x: 0.000014798843, y: -0.001130793, z: -0.0011569904}
-      rotation: {x: -0.11437459, y: 0.0000000122075825, z: -0.000000084097934, w: 0.9934377}
-      scale: {x: 1, y: 0.99999994, z: 1}
-    - name: Abdomen
-      parentName: Hips
-      position: {x: -5.022471e-13, y: 0.0022177445, z: -2.6704997e-12}
-      rotation: {x: 0.23118848, y: -3.9870803e-14, z: 6.822881e-13, w: 0.97290903}
-      scale: {x: 1, y: 1.0000001, z: 1.0000001}
-    - name: Pouch
-      parentName: Abdomen
-      position: {x: -0.002557664, y: 0.00069629133, z: 0.00045318573}
-      rotation: {x: -0.7858513, y: 0.00000032655248, z: 0.00000041491546, w: 0.6184155}
-      scale: {x: 1, y: 0.9999998, z: 0.9999999}
-    - name: Torso
-      parentName: Abdomen
-      position: {x: 1.6555645e-13, y: 0.003252528, z: 1.9814987e-10}
-      rotation: {x: -0.026251111, y: 0.0000008723638, z: 0.000000022908392, w: 0.99965537}
-      scale: {x: 1, y: 0.99999994, z: 1}
-    - name: Neck
-      parentName: Torso
-      position: {x: -2.5544012e-14, y: 0.0043919757, z: -2.1963169e-10}
-      rotation: {x: -0.036250394, y: -0.00000087209105, z: -0.000000031634436, w: 0.99934274}
-      scale: {x: 1, y: 0.99999994, z: 0.99999994}
-    - name: Head
-      parentName: Neck
-      position: {x: -1.2356338e-13, y: 0.0013127499, z: -7.9276676e-11}
-      rotation: {x: -0.014309469, y: 0.00027584613, z: -0.0000039071665, w: 0.9998976}
-      scale: {x: 0.99999994, y: 0.99999994, z: 0.99999994}
-    - name: Cloak
-      parentName: Head
-      position: {x: -0.000006401448, y: -0.021271471, z: 0.000031043066}
-      rotation: {x: -0.70710677, y: -0.00019452618, z: -0.00019452618, w: 0.7071068}
-      scale: {x: 1.0000001, y: 1, z: 1}
-    - name: Head_end
-      parentName: Head
-      position: {x: -0, y: 0.006292176, z: 0}
-      rotation: {x: 0, y: -0, z: -0, w: 1}
-      scale: {x: 1, y: 1, z: 1}
-    - name: Shoulder.L
-      parentName: Torso
-      position: {x: -0.0012610283, y: 0.0014141394, z: 0.00012646042}
-      rotation: {x: -0.041213475, y: -0.003993853, z: 0.28264838, w: 0.9583295}
-      scale: {x: 0.99999994, y: 1.0000001, z: 1}
-    - name: UpperArm.L
-      parentName: Shoulder.L
-      position: {x: 0.0000000011152588, y: 0.0025820604, z: -8.6232604e-11}
-      rotation: {x: -0.42559284, y: 0.7945479, z: 0.21946543, w: 0.37336224}
-      scale: {x: 0.9999999, y: 1.0000001, z: 0.99999994}
-    - name: LowerArm.L
-      parentName: UpperArm.L
-      position: {x: 2.0489097e-10, y: 0.0039223353, z: 2.7939676e-10}
-      rotation: {x: 0.00000001850227, y: -0.21945539, z: -0.00000003226974, w: 0.97562253}
-      scale: {x: 1, y: 0.9999999, z: 1}
-    - name: ArmGuard.L
-      parentName: LowerArm.L
-      position: {x: 0.00014804244, y: 0.00246546, z: 0.00059714913}
-      rotation: {x: 0.010955686, y: 0.012836845, z: -0.69792193, w: 0.715975}
-      scale: {x: 1, y: 1, z: 0.9999998}
-    - name: Fist.L
-      parentName: LowerArm.L
-      position: {x: 4.4703483e-10, y: 0.0045018005, z: -2.4214386e-10}
-      rotation: {x: -0.00000008904809, y: -0.017447162, z: 0.00000008781225, w: 0.9998478}
-      scale: {x: 0.9999998, y: 1.0000001, z: 1.0000001}
-    - name: Fist1.L
-      parentName: Fist.L
-      position: {x: -3.7252902e-11, y: 0.0012674935, z: -1.9557773e-10}
-      rotation: {x: 0.000000057830405, y: 0.018847456, z: -0.00000006014367, w: 0.9998224}
-      scale: {x: 1, y: 1, z: 1}
-    - name: Fist2.L
-      parentName: Fist1.L
-      position: {x: -3.72529e-10, y: 0.0010797239, z: -2.9802322e-10}
-      rotation: {x: 0.000000064810465, y: 0.00000006634061, z: -1.9380266e-15, w: 1}
-      scale: {x: 0.99999994, y: 0.99999994, z: 0.9999999}
-    - name: Fist2.L_end
-      parentName: Fist2.L
-      position: {x: -0, y: 0.0011222139, z: 0}
-      rotation: {x: 0, y: -0, z: -0, w: 1}
-      scale: {x: 1, y: 1, z: 1}
-    - name: Thumb1.L
-      parentName: LowerArm.L
-      position: {x: 4.4703483e-10, y: 0.0045018005, z: -2.4214386e-10}
-      rotation: {x: -0.17105779, y: -0.0837445, z: 0.4329788, w: 0.8810536}
-      scale: {x: 1, y: 0.9999999, z: 1}
-    - name: Thumb2.L
-      parentName: Thumb1.L
-      position: {x: 2.2351741e-10, y: 0.0010481115, z: 2.2351741e-10}
-      rotation: {x: -0.07893188, y: 0.29791355, z: -0.14166303, w: 0.9407172}
-      scale: {x: 1, y: 1, z: 1}
-    - name: Thumb2.L_end
-      parentName: Thumb2.L
-      position: {x: -0, y: 0.00089036144, z: 0}
-      rotation: {x: 0, y: -0, z: -0, w: 1}
-      scale: {x: 1, y: 1, z: 1}
-    - name: Shoulder.R
-      parentName: Torso
-      position: {x: 0.0012482606, y: 0.0014141394, z: 0.00012646195}
-      rotation: {x: -0.041209973, y: 0.0039841593, z: -0.282715, w: 0.95831}
-      scale: {x: 1, y: 0.99999994, z: 0.99999994}
-    - name: UpperArm.R
-      parentName: Shoulder.R
-      position: {x: -0.0000000014109537, y: 0.0025820618, z: -1.323042e-10}
-      rotation: {x: 0.42007917, y: 0.7852638, z: 0.22971573, w: -0.39258757}
-      scale: {x: 1, y: 1, z: 0.99999994}
-    - name: LowerArm.R
-      parentName: UpperArm.R
-      position: {x: 2.7939676e-10, y: 0.0039223344, z: -8.6147334e-10}
-      rotation: {x: -0.0000000016033536, y: 0.22917837, z: 0.0000000068098895, w: 0.97338444}
-      scale: {x: 0.9999999, y: 0.9999999, z: 0.9999999}
-    - name: ArmGuard.R
-      parentName: LowerArm.R
-      position: {x: -0.00013241946, y: 0.002470099, z: 0.0006378978}
-      rotation: {x: 0.0073575038, y: -0.0092389295, z: 0.700733, w: 0.71332586}
-      scale: {x: 0.6501144, y: 0.6501143, z: 0.6501145}
-    - name: Fist.R
-      parentName: LowerArm.R
-      position: {x: -6.0535965e-11, y: 0.004501797, z: -6.552e-11}
-      rotation: {x: -0.00000005933585, y: 0.017447134, z: -0.000000058542025, w: 0.9998478}
-      scale: {x: 1, y: 1.0000001, z: 1.0000001}
-    - name: Fist1.R
-      parentName: Fist.R
-      position: {x: -1.3038516e-10, y: 0.001267493, z: 2.4214386e-10}
-      rotation: {x: 0.105875485, y: -0.04869579, z: 0.90232265, w: -0.41500965}
-      scale: {x: 1, y: 1.0000001, z: 1.0000001}
-    - name: Fist2.R
-      parentName: Fist1.R
-      position: {x: -1.2572854e-10, y: 0.0010797258, z: 4.1909514e-11}
-      rotation: {x: -0.740597, y: 0.032688968, z: -0.058508985, w: 0.6685987}
-      scale: {x: 0.9999999, y: 0.99999994, z: 1.0000001}
-    - name: Fist2.R_end
-      parentName: Fist2.R
-      position: {x: -0, y: 0.0011222139, z: 0}
-      rotation: {x: 0, y: -0, z: -0, w: 1}
-      scale: {x: 1, y: 1, z: 1}
-    - name: Weapon.R
-      parentName: Fist1.R
-      position: {x: -0.00020979227, y: -0.00018025195, z: 6.61239e-10}
-      rotation: {x: 0.000000034477047, y: 0.00000010330943, z: 0.90851295, w: 0.41785675}
-      scale: {x: 0.9999999, y: 0.9999998, z: 0.9999999}
-    - name: Ranger_Bow
-      parentName: Weapon.R
-      position: {x: 0.00021054893, y: 0.0026927125, z: -0.00021841585}
-      rotation: {x: 0.038724, y: -0.038723994, z: 0.70604575, w: 0.7060456}
-      scale: {x: 0.9999999, y: 1.0000001, z: 0.9999999}
-    - name: Weapon.R_end
-      parentName: Weapon.R
-      position: {x: -0, y: 0.0014402303, z: 0}
-      rotation: {x: 0, y: -0, z: -0, w: 1}
-      scale: {x: 1, y: 1, z: 1}
-    - name: Thumb1.R
-      parentName: LowerArm.R
-      position: {x: -6.0535965e-11, y: 0.004501797, z: -6.552e-11}
-      rotation: {x: -0.17105779, y: 0.0837445, z: -0.4329788, w: 0.8810536}
-      scale: {x: 1, y: 1, z: 1.0000002}
-    - name: Thumb2.R
-      parentName: Thumb1.R
-      position: {x: -7.543713e-10, y: 0.001048111, z: 3.72529e-10}
-      rotation: {x: -0.07893188, y: -0.29791355, z: 0.14166303, w: 0.9407172}
-      scale: {x: 1.0000001, y: 1, z: 0.99999994}
-    - name: Thumb2.R_end
-      parentName: Thumb2.R
-      position: {x: -0, y: 0.00089036144, z: 0}
-      rotation: {x: 0, y: -0, z: -0, w: 1}
-      scale: {x: 1, y: 1, z: 1}
-    - name: UpperLeg.L
-      parentName: Body
-      position: {x: -0.0019541883, y: 0.00018798115, z: -0.00091423903}
-      rotation: {x: 0.99345803, y: -0.0039196373, z: 0.001296857, w: 0.11412313}
-      scale: {x: 0.99999964, y: 1, z: 0.9999945}
-    - name: LowerLeg.L
-      parentName: UpperLeg.L
-      position: {x: 2.3457686e-10, y: 0.005520469, z: 1.7527782e-10}
-      rotation: {x: 0.24552184, y: -0.002446465, z: -0.0077877035, w: 0.9693567}
-      scale: {x: 1, y: 1.0000008, z: 1.0000014}
-    - name: LowerLeg.L_end
-      parentName: LowerLeg.L
-      position: {x: -0, y: 0.0058802995, z: 0}
-      rotation: {x: 0, y: -0, z: -0, w: 1}
-      scale: {x: 1, y: 1, z: 1}
-    - name: Foot.L
-      parentName: LowerLeg.L
-      position: {x: -0.00010237921, y: 0.005869524, z: -0.000010678763}
-      rotation: {x: -0.0035942404, y: 0.61118954, z: -0.7914736, w: 0.0020077757}
-      scale: {x: 1, y: 1, z: 1}
-    - name: Foot.L_end
-      parentName: Foot.L
-      position: {x: -0, y: 0.0010722862, z: 0}
-      rotation: {x: 0, y: -0, z: -0, w: 1}
-      scale: {x: 1, y: 1, z: 1}
-    - name: UpperLeg.R
-      parentName: Body
-      position: {x: 0.0020403648, y: 0.00018798115, z: -0.00091424194}
-      rotation: {x: 0.9934581, y: 0.00391946, z: -0.0012968811, w: 0.11412286}
-      scale: {x: 0.9999997, y: 0.9999997, z: 0.9999951}
-    - name: LowerLeg.R
-      parentName: UpperLeg.R
-      position: {x: 2.5902408e-10, y: 0.005520467, z: -4.2200553e-12}
-      rotation: {x: 0.24552228, y: 0.0024464605, z: 0.007787736, w: 0.9693566}
-      scale: {x: 1, y: 1.0000007, z: 1.0000013}
-    - name: LowerLeg.R_end
-      parentName: LowerLeg.R
-      position: {x: -0, y: 0.0058802995, z: 0}
-      rotation: {x: 0, y: -0, z: -0, w: 1}
-      scale: {x: 1, y: 1, z: 1}
-    - name: Foot.R
-      parentName: LowerLeg.R_end
-      position: {x: 0.000102383245, y: -0.000010767952, z: -0.000010696925}
-      rotation: {x: 0.0035949287, y: 0.61118895, z: -0.79147404, w: -0.002007217}
-      scale: {x: 1, y: 1, z: 1}
-    - name: Foot.R_end
-      parentName: Foot.R
-      position: {x: -0, y: 0.0010722862, z: 0}
-      rotation: {x: 0, y: -0, z: -0, w: 1}
-      scale: {x: 1, y: 1, z: 1}
-    - name: PoleTarget.L
-      parentName: Root
-      position: {x: -0.0020438388, y: 0.0072453264, z: 0.00963147}
-      rotation: {x: 0, y: -0, z: -0, w: 1}
-      scale: {x: 1, y: 1.0000001, z: 1.0000001}
-    - name: PoleTarget.L_end
-      parentName: PoleTarget.L
-      position: {x: -0, y: 0.0027367168, z: 0}
-      rotation: {x: 0, y: -0, z: -0, w: 1}
-      scale: {x: 1, y: 1, z: 1}
-    - name: PoleTarget.R
-      parentName: Root
-      position: {x: 0.0020869644, y: 0.0072453264, z: 0.009631467}
-      rotation: {x: 0, y: 0.0000008726646, z: -0, w: 1}
-      scale: {x: 1, y: 1.0000001, z: 1.0000001}
-    - name: PoleTarget.R_end
-      parentName: PoleTarget.R
-      position: {x: -0, y: 0.0027367168, z: 0}
-      rotation: {x: 0, y: -0, z: -0, w: 1}
-      scale: {x: 1, y: 1, z: 1}
-    - name: Ranger
-      parentName: Ranger(Clone)
-      position: {x: -0.000000059604645, y: 0.00000011920929, z: -0.000000029802322}
-      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
-      scale: {x: 100, y: 100, z: 100}
+    skeleton: []
     armTwist: 0.5
     foreArmTwist: 0.5
     upperLegTwist: 0.5
@@ -384,13 +124,13 @@ ModelImporter:
     globalScale: 1
     rootMotionBoneName: 
     hasTranslationDoF: 0
-    hasExtraRoot: 1
+    hasExtraRoot: 0
     skeletonHasParents: 1
-  lastHumanDescriptionAvatarSource: {fileID: 9000000, guid: 64b7777c27dc0d443aacc4cf5203a26b, type: 3}
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
   autoGenerateAvatarMappingIfUnspecified: 1
-  animationType: 2
+  animationType: 3
   humanoidOversampling: 1
-  avatarSetup: 2
+  avatarSetup: 1
   addHumanoidExtraRootOnlyWhenUsingAvatar: 1
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0

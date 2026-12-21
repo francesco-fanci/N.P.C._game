@@ -1,6 +1,8 @@
 // N.P.C. (Null Pointer Character) - In-game HUD Manager (timer, RAM meter, prompts, modals)
+using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -13,10 +15,10 @@ public class HUDManager : MonoBehaviour
     private TextMeshProUGUI _countdownText;
 
     [SerializeField, Tooltip("Color of the countdown text.")]
-    private Color _countdownNormalColor = new Color(1f, 0.25f, 0.25f, 1f);
+    private Color _countdownNormalColor = new Color(0.95f, 0.97f, 1f, 1f);
 
     [SerializeField, Tooltip("Flash color when under 1 minute.")]
-    private Color _countdownUrgentColor = Color.red;
+    private Color _countdownUrgentColor = new Color(0.96f, 0.25f, 0.37f, 1f);
 
     [Header("Memory Leak (Top Left)")]
     [SerializeField, Tooltip("Slider or fill bar showing RAM usage.")]
@@ -38,8 +40,12 @@ public class HUDManager : MonoBehaviour
     [SerializeField, Tooltip("Additional RAM percentage per spawned crate.")]
     private float _ramPerCrate = 16f;
 
-    [SerializeField, Tooltip("Max crates allowed (matches ItemDuplication cap).")]
+    [SerializeField, Tooltip("Max crates allowed (synced at runtime with the ItemDuplication cap).")]
     private int _maxCrates = 5;
+
+    private Coroutine _limitFlashRoutine;
+    private int _lastCrateCount;
+    private Color _crateCounterBaseColor = Color.white;
 
     [Header("Reticle & Prompts")]
     [SerializeField, Tooltip("Center crosshair or reticle dot.")]
@@ -103,7 +109,9 @@ public class HUDManager : MonoBehaviour
     private bool _isGameOver = false;
     private int _lastUnpausedFrame = -1;
     private GameObject _settingsModal;
-    private const string DefaultPrompt = "[E] Duplicate Crate / Exploit";
+    private const string CountdownLabel = "<size=34%><color=#94A3B8>SERVER WIPE IN</color></size>\n";
+    private static readonly Regex KeyPrefix = new Regex(@"^\s*\[([^\]]+)\]\s*");
+    private static readonly Regex KeyTag = new Regex(@"\[([^\]]+)\]");
 
     public static void ResetSessionState()
     {
@@ -137,11 +145,13 @@ public class HUDManager : MonoBehaviour
     private void OnEnable()
     {
         ItemDuplication.OnCrateDuplicated += HandleCrateCountChanged;
+        ItemDuplication.OnCrateLimitReached += HandleCrateLimitReached;
     }
 
     private void OnDisable()
     {
         ItemDuplication.OnCrateDuplicated -= HandleCrateCountChanged;
+        ItemDuplication.OnCrateLimitReached -= HandleCrateLimitReached;
     }
 
     private void OnDestroy()
@@ -154,6 +164,10 @@ public class HUDManager : MonoBehaviour
 
     private void Start()
     {
+        if (_crateCounterText != null)
+        {
+            _crateCounterBaseColor = _crateCounterText.color;
+        }
         UpdateCrateAndRamDisplay(0);
 
         if (_gameOverModal != null)
@@ -161,14 +175,15 @@ public class HUDManager : MonoBehaviour
             _gameOverModal.SetActive(false);
         }
 
-        if (_actionPromptText != null)
-        {
-            _actionPromptText.text = DefaultPrompt;
-        }
+        HidePrompt();
 
         if (_objectiveText != null && string.IsNullOrEmpty(_objectiveText.text))
         {
             SetDefaultObjectiveForScene();
+        }
+        else if (_objectiveText != null)
+        {
+            SetObjective(_objectiveText.text);
         }
 
         UpdateRestartSectorLabel();
@@ -216,6 +231,10 @@ public class HUDManager : MonoBehaviour
             {
                 CloseSettings();
             }
+            else if (_controlsSubPanel != null && _controlsSubPanel.activeSelf)
+            {
+                ToggleControlsModal();
+            }
             else
             {
                 TogglePause();
@@ -230,7 +249,7 @@ public class HUDManager : MonoBehaviour
 
         if (ServerCountdown.Instance != null)
         {
-            _countdownText.text = ServerCountdown.Instance.DisplayText;
+            _countdownText.text = CountdownLabel + ServerCountdown.Instance.FormattedTime;
 
             // Flash red if remaining time is under 1 minute
             if (ServerCountdown.Instance.RemainingTime <= 60f)
@@ -245,7 +264,7 @@ public class HUDManager : MonoBehaviour
         }
         else
         {
-            _countdownText.text = "SERVER WIPE IN 20:00";
+            _countdownText.text = CountdownLabel + "20:00";
         }
     }
 
@@ -254,9 +273,47 @@ public class HUDManager : MonoBehaviour
         UpdateCrateAndRamDisplay(currentCount);
     }
 
+    private void HandleCrateLimitReached()
+    {
+        if (_limitFlashRoutine != null)
+        {
+            StopCoroutine(_limitFlashRoutine);
+        }
+        _limitFlashRoutine = StartCoroutine(FlashCrateLimit());
+    }
+
+    // Brief red pulse on the memory meter when a duplication is refused
+    private System.Collections.IEnumerator FlashCrateLimit()
+    {
+        if (_warningBannerText != null)
+        {
+            _warningBannerText.text = "OUT OF MEMORY  \u2022  PRESS [R]";
+        }
+
+        Graphic fill = _ramSlider != null && _ramSlider.fillRect != null ? _ramSlider.fillRect.GetComponent<Graphic>() : null;
+        Color baseColor = fill != null ? fill.color : Color.white;
+        Color alert = new Color(0.96f, 0.25f, 0.37f);
+
+        for (float t = 0f; t < 0.9f; t += Time.unscaledDeltaTime)
+        {
+            float pulse = Mathf.Abs(Mathf.Sin(t * Mathf.PI * 3.3f));
+            if (fill != null) fill.color = Color.Lerp(baseColor, alert, pulse);
+            if (_crateCounterText != null) _crateCounterText.color = Color.Lerp(Color.white, alert, pulse);
+            yield return null;
+        }
+
+        if (fill != null) fill.color = baseColor;
+        if (_crateCounterText != null) _crateCounterText.color = _crateCounterBaseColor;
+        _limitFlashRoutine = null;
+        UpdateCrateAndRamDisplay(_lastCrateCount);
+    }
+
     // Updates the RAM bar and active crates counter based on current active crates
     public void UpdateCrateAndRamDisplay(int crateCount)
     {
+        _maxCrates = ItemDuplication.MaxCrates;
+        crateCount = Mathf.Clamp(crateCount, 0, _maxCrates);
+        _lastCrateCount = crateCount;
         float ramPercent = Mathf.Clamp(_baseRamPercent + (crateCount * _ramPerCrate), 0f, 100f);
 
         if (_ramSlider != null)
@@ -266,32 +323,32 @@ public class HUDManager : MonoBehaviour
 
         if (_ramUsageText != null)
         {
-            _ramUsageText.text = "RAM USAGE: " + Mathf.RoundToInt(ramPercent) + "%";
+            _ramUsageText.text = Mathf.RoundToInt(ramPercent) + "%";
         }
 
         if (_crateCounterText != null)
         {
-            _crateCounterText.text = "Active Crates: " + crateCount + "/" + _maxCrates;
+            _crateCounterText.text = "CRATES  " + crateCount + " / " + _maxCrates;
         }
 
         if (_warningBannerText != null)
         {
             if (crateCount >= _maxCrates)
             {
-                _warningBannerText.text = "MEM_LEAK: OOM CRITICAL (MAX CAP)";
-                _warningBannerText.color = Color.red;
+                _warningBannerText.text = "CRATE LIMIT  \u2022  [R] FREE MEMORY";
+                _warningBannerText.color = new Color(0.96f, 0.25f, 0.37f);
                 _warningBannerText.gameObject.SetActive(true);
             }
             else if (crateCount >= 3)
             {
-                _warningBannerText.text = "MEM_LEAK: OOM WARN";
-                _warningBannerText.color = new Color(1f, 0.6f, 0.2f);
+                _warningBannerText.text = "HEAP PRESSURE HIGH";
+                _warningBannerText.color = new Color(0.98f, 0.57f, 0.24f);
                 _warningBannerText.gameObject.SetActive(true);
             }
             else
             {
-                _warningBannerText.text = "STATUS: MEMORY_LEAK_TRACKED";
-                _warningBannerText.color = new Color(0.2f, 0.9f, 0.9f);
+                _warningBannerText.text = "LEAK STABLE";
+                _warningBannerText.color = new Color(0.58f, 0.64f, 0.72f);
                 _warningBannerText.gameObject.SetActive(true);
             }
         }
@@ -303,7 +360,9 @@ public class HUDManager : MonoBehaviour
     {
         if (_actionPromptText != null)
         {
-            _actionPromptText.text = promptText;
+            // "[E] Talk to Barkeep" -> highlighted key cap followed by the action
+            _actionPromptText.text = KeyPrefix.Replace(promptText ?? string.Empty,
+                "<color=#22D3EE><b>$1</b></color>   ", 1);
             _actionPromptText.gameObject.SetActive(true);
         }
     }
@@ -312,8 +371,8 @@ public class HUDManager : MonoBehaviour
     {
         if (_actionPromptText != null)
         {
-            _actionPromptText.text = DefaultPrompt;
-            _actionPromptText.gameObject.SetActive(true);
+            _actionPromptText.text = string.Empty;
+            _actionPromptText.gameObject.SetActive(false);
         }
     }
 
@@ -402,12 +461,53 @@ public class HUDManager : MonoBehaviour
         Transform textTf = _pauseMenuPanel.transform.Find("Button_RestartSector/Text");
         if (textTf == null || !textTf.TryGetComponent<TextMeshProUGUI>(out var label)) return;
 
+        string number = CurrentSectorNumber();
+        label.text = string.IsNullOrEmpty(number) ? "RESTART SECTOR" : "RESTART SECTOR " + number;
+
+        Transform subtitleTf = _pauseMenuPanel.transform.Find("Subtitle");
+        if (subtitleTf != null && subtitleTf.TryGetComponent<TextMeshProUGUI>(out var subtitle))
+        {
+            subtitle.text = string.IsNullOrEmpty(number)
+                ? "SERVER EU-04  \u2022  EXECUTION SUSPENDED"
+                : "SECTOR " + number + "  \u2022  " + CurrentSectorName();
+        }
+    }
+
+    private static string CurrentSectorNumber()
+    {
         string sceneName = SceneManager.GetActiveScene().name;
-        if (sceneName.StartsWith("Level01")) label.text = "[ RESTART SECTOR 01 ]";
-        else if (sceneName.StartsWith("Level02")) label.text = "[ RESTART SECTOR 02 ]";
-        else if (sceneName.StartsWith("Level03")) label.text = "[ RESTART SECTOR 03 ]";
-        else if (sceneName.StartsWith("Level04")) label.text = "[ RESTART SECTOR 04 ]";
-        else label.text = "[ RESTART SECTOR ]";
+        if (sceneName.StartsWith("Level01")) return "01";
+        if (sceneName.StartsWith("Level02")) return "02";
+        if (sceneName.StartsWith("Level03")) return "03";
+        if (sceneName.StartsWith("Level04")) return "04";
+        return string.Empty;
+    }
+
+    private static string CurrentSectorName()
+    {
+        switch (CurrentSectorNumber())
+        {
+            case "01": return "THE BROKEN VILLAGE";
+            case "02": return "WIREFRAME BACKSTAGE";
+            case "03": return "DE-ALLOCATED ABYSS";
+            case "04": return "SERVER CORE";
+            default: return string.Empty;
+        }
+    }
+
+    private void FocusButton(GameObject root, string childName = null)
+    {
+        if (root == null || EventSystem.current == null) return;
+        Button target = null;
+        if (!string.IsNullOrEmpty(childName))
+        {
+            Transform t = root.transform.Find(childName);
+            if (t != null) target = t.GetComponent<Button>();
+        }
+        if (target == null) target = root.GetComponentInChildren<Button>();
+        if (target == null) return;
+        EventSystem.current.SetSelectedGameObject(null);
+        EventSystem.current.SetSelectedGameObject(target.gameObject);
     }
 
     private void SetDefaultObjectiveForScene()
@@ -429,12 +529,55 @@ public class HUDManager : MonoBehaviour
     {
         if (_objectiveText != null)
         {
-            _objectiveText.text = objective;
+            _objectiveText.text = FormatObjective(objective);
+            FitObjectivePanel();
         }
         if (_objectivePanel != null)
         {
             _objectivePanel.SetActive(!string.IsNullOrEmpty(objective));
         }
+    }
+
+    // "SECTOR 02: WIREFRAME BACKSTAGE - Do this ([E])" -> cyan sector tag + task, keys highlighted
+    private static string FormatObjective(string objective)
+    {
+        if (string.IsNullOrEmpty(objective)) return string.Empty;
+        if (objective.Contains("\n")) return objective;
+
+        string tag = null;
+        string task = objective;
+        int dash = objective.IndexOf(" - ", System.StringComparison.Ordinal);
+        int colon = objective.IndexOf(": ", System.StringComparison.Ordinal);
+        if (dash > 0)
+        {
+            tag = objective.Substring(0, dash);
+            task = objective.Substring(dash + 3);
+        }
+        else if (colon > 0)
+        {
+            tag = objective.Substring(0, colon);
+            task = objective.Substring(colon + 2);
+        }
+
+        task = KeyTag.Replace(task, "<color=#22D3EE><b>$1</b></color>");
+        return tag == null
+            ? task
+            : "<color=#22D3EE><b>" + tag.Replace(":", " •") + "</b></color>   " + task;
+    }
+
+    // Grows the objective box with its text instead of letting it overflow
+    private void FitObjectivePanel()
+    {
+        if (_objectivePanel == null || _objectiveText == null) return;
+        RectTransform panel = _objectivePanel.GetComponent<RectTransform>();
+        if (panel == null) return;
+
+        const float maxWidth = 1100f;
+        const float padding = 48f;
+        Vector2 single = _objectiveText.GetPreferredValues(_objectiveText.text, 10000f, 0f);
+        float width = Mathf.Min(single.x + padding, maxWidth);
+        Vector2 wrapped = _objectiveText.GetPreferredValues(_objectiveText.text, width - padding + 18f, 0f);
+        panel.sizeDelta = new Vector2(width, Mathf.Max(42f, wrapped.y + 18f));
     }
 
     // --- Pause Menu ---
@@ -459,6 +602,7 @@ public class HUDManager : MonoBehaviour
         if (_pauseMenuPanel != null)
         {
             _pauseMenuPanel.SetActive(_isPaused);
+            if (_isPaused) FocusButton(_pauseMenuPanel, "Button_Resume");
         }
 
         if (!_isPaused && _controlsSubPanel != null)
@@ -530,6 +674,7 @@ public class HUDManager : MonoBehaviour
         if (_gameOverModal != null)
         {
             _gameOverModal.SetActive(true);
+            FocusButton(_gameOverModal);
         }
 
         if (ScreenGlitchEffect.Instance != null)
@@ -545,9 +690,17 @@ public class HUDManager : MonoBehaviour
     public void ToggleControlsModal()
     {
         AudioManager.Instance?.PlayUIClick();
-        if (_controlsSubPanel != null)
+        if (_controlsSubPanel == null) return;
+
+        bool open = !_controlsSubPanel.activeSelf;
+        _controlsSubPanel.SetActive(open);
+
+        // The manual replaces the pause card instead of stacking on top of it
+        if (_pauseMenuPanel != null && _isPaused)
         {
-            _controlsSubPanel.SetActive(!_controlsSubPanel.activeSelf);
+            _pauseMenuPanel.SetActive(!open);
+            if (open) FocusButton(_controlsSubPanel);
+            else FocusButton(_pauseMenuPanel, "Button_Controls");
         }
     }
 
@@ -564,6 +717,7 @@ public class HUDManager : MonoBehaviour
             if (_pauseMenuPanel != null) _pauseMenuPanel.SetActive(false);
             if (_controlsSubPanel != null) _controlsSubPanel.SetActive(false);
             _settingsModal.SetActive(true);
+            GameSettings.FocusDefaultButton(_settingsModal);
         }
     }
 
@@ -576,6 +730,7 @@ public class HUDManager : MonoBehaviour
         if (_isPaused && _pauseMenuPanel != null)
         {
             _pauseMenuPanel.SetActive(true);
+            FocusButton(_pauseMenuPanel, "Button_Settings");
         }
     }
 

@@ -1,7 +1,6 @@
 // N.P.C. (Null Pointer Character) - Main Menu Manager v2.2
-// Manages: Splash -> Menu transition, modal panels (Controls, About, Credits), scene fade, button juice.
+// Manages: Splash -> Menu transition, modal panels (Controls, About, Credits), scene fade, keyboard focus.
 using System.Collections;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -25,6 +24,9 @@ public class MainMenuManager : MonoBehaviour
     [SerializeField, Tooltip("Dedicated modal panel for Credits. If left unassigned, falls back to About modal.")]
     private GameObject _creditsModal;
 
+    [SerializeField, Tooltip("Full-screen dim drawn behind any open modal.")]
+    private GameObject _modalDim;
+
     // --- FADE TRANSITIONS ---------------------------------------------------
     [Header("Fade Transitions")]
     [SerializeField, Tooltip("CanvasGroup on SplashPanel for fade.")]
@@ -46,14 +48,6 @@ public class MainMenuManager : MonoBehaviour
     // --- SCENE LOADING ------------------------------------------------------
     [Header("Scene Loading")]
     [SerializeField] private string _firstLevelSceneName = "Level01_BrokenVillage";
-
-    // --- BUTTON JUICE -------------------------------------------------------
-    [Header("Button Hover Scale")]
-    [SerializeField, Range(1f, 1.15f)]
-    private float _hoverScale = 1.04f;
-
-    [SerializeField, Range(0.01f, 0.2f)]
-    private float _hoverAnimDuration = 0.08f;
 
     // --- TERMINAL POLISH ----------------------------------------------------
     [Header("Terminal Visuals")]
@@ -78,9 +72,7 @@ public class MainMenuManager : MonoBehaviour
     private Color _pulseBaseColor;
     private float _startTime;
 
-    // --- BUTTON SCALE COROUTINES -------------------------------------------
-    private readonly Dictionary<Transform, Coroutine> _scaleCoroutines
-        = new Dictionary<Transform, Coroutine>();
+    private GameObject _lastMenuSelection;
 
     // ========================================================================
     // LIFECYCLE
@@ -125,8 +117,14 @@ public class MainMenuManager : MonoBehaviour
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
 
-        // Register button hover/click events for ALL buttons in the Canvas
-        RegisterButtonEvents();
+        SetPanelActive(_modalDim, false);
+        SetMenuDimmed(false);
+
+        // Every button gets the terminal click sound
+        foreach (Button btn in GetComponentsInChildren<Button>(true))
+        {
+            btn.onClick.AddListener(() => AudioManager.Instance?.PlayUIClick());
+        }
     }
 
     private void Update()
@@ -170,6 +168,7 @@ public class MainMenuManager : MonoBehaviour
         SetPanelActive(_splashPanel, false);
         SetPanelActive(_menuPanel, true);
         StartTerminalCursor();
+        FocusFirstButton(_menuPanel);
 
         // Fade in menu
         yield return CO_FadeCanvasGroup(_menuCanvasGroup, 0f, 1f, _fadeDuration);
@@ -197,12 +196,16 @@ public class MainMenuManager : MonoBehaviour
         if (_isTransitioning) return;
         if (_settingsModal == null)
         {
-            _settingsModal = GameSettings.GetOrCreateSettingsModal(transform, null);
+            _settingsModal = GameSettings.GetOrCreateSettingsModal(transform, CloseSettings);
         }
         GameSettings.RefreshSettingsModal(_settingsModal);
         if (_settingsModal != null)
         {
+            RememberMenuSelection();
+            SetPanelActive(_modalDim, true);
+            SetMenuDimmed(true);
             _settingsModal.SetActive(true);
+            GameSettings.FocusDefaultButton(_settingsModal);
         }
     }
 
@@ -212,12 +215,19 @@ public class MainMenuManager : MonoBehaviour
         {
             _settingsModal.SetActive(false);
         }
+        SetPanelActive(_modalDim, false);
+        SetMenuDimmed(false);
+        RestoreMenuSelection();
     }
 
     private void OpenModal(GameObject modal)
     {
         if (modal == null || _isTransitioning) return;
+        RememberMenuSelection();
+        SetPanelActive(_modalDim, true);
+        SetMenuDimmed(true);
         modal.SetActive(true);
+        FocusFirstButton(modal);
 
         // Reset vertical scroll position to top whenever a modal opens
         ScrollRect[] scrollRects = modal.GetComponentsInChildren<ScrollRect>(true);
@@ -238,6 +248,9 @@ public class MainMenuManager : MonoBehaviour
     private void CloseModal(GameObject modal)
     {
         if (modal == null) return;
+        SetPanelActive(_modalDim, false);
+        SetMenuDimmed(false);
+        RestoreMenuSelection();
 
         var cg = modal.GetComponent<CanvasGroup>();
         if (cg != null)
@@ -335,9 +348,54 @@ public class MainMenuManager : MonoBehaviour
         {
             OpenSettings();
         }
-        else if (Input.GetKeyDown(KeyCode.Alpha5) || Input.GetKeyDown(KeyCode.Keypad5) || Input.GetKeyDown(KeyCode.Escape))
+        else if (Input.GetKeyDown(KeyCode.Alpha5) || Input.GetKeyDown(KeyCode.Keypad5))
         {
             QuitGame();
+        }
+
+        // Arrow keys / WASD always land on a button, even after clicking empty space
+        if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == null &&
+            (Mathf.Abs(Input.GetAxisRaw("Vertical")) > 0.5f || Input.GetKeyDown(KeyCode.Tab)))
+        {
+            FocusFirstButton(_menuPanel);
+        }
+    }
+
+    // ========================================================================
+    // KEYBOARD FOCUS
+    // ========================================================================
+
+    private void FocusFirstButton(GameObject root)
+    {
+        if (root == null || EventSystem.current == null) return;
+        Button first = root.GetComponentInChildren<Button>();
+        if (first != null)
+        {
+            EventSystem.current.SetSelectedGameObject(null);
+            EventSystem.current.SetSelectedGameObject(first.gameObject);
+        }
+    }
+
+    private void RememberMenuSelection()
+    {
+        if (EventSystem.current == null) return;
+        GameObject current = EventSystem.current.currentSelectedGameObject;
+        if (current != null && _menuPanel != null && current.transform.IsChildOf(_menuPanel.transform))
+        {
+            _lastMenuSelection = current;
+        }
+    }
+
+    private void RestoreMenuSelection()
+    {
+        if (EventSystem.current == null) return;
+        if (_lastMenuSelection != null && _lastMenuSelection.activeInHierarchy)
+        {
+            EventSystem.current.SetSelectedGameObject(_lastMenuSelection);
+        }
+        else
+        {
+            FocusFirstButton(_menuPanel);
         }
     }
 
@@ -380,94 +438,6 @@ public class MainMenuManager : MonoBehaviour
     }
 
     // ========================================================================
-    // BUTTON HOVER/CLICK JUICE
-    // ========================================================================
-
-    private void RegisterButtonEvents()
-    {
-        Button[] buttons = GetComponentsInChildren<Button>(true);
-        foreach (Button btn in buttons)
-        {
-            AddHoverEvent(btn.gameObject);
-        }
-    }
-
-    private void AddHoverEvent(GameObject btnGO)
-    {
-        EventTrigger trigger = btnGO.GetComponent<EventTrigger>();
-        if (trigger == null)
-        {
-            trigger = btnGO.AddComponent<EventTrigger>();
-        }
-        trigger.triggers.Clear();
-
-        Transform t = btnGO.transform;
-
-        // PointerEnter -> scale up
-        var entryEnter = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
-        entryEnter.callback.AddListener((_) =>
-        {
-            StartButtonScale(t, Vector3.one * _hoverScale, _hoverAnimDuration);
-        });
-        trigger.triggers.Add(entryEnter);
-
-        // PointerExit -> scale back
-        var entryExit = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
-        entryExit.callback.AddListener((_) =>
-        {
-            StartButtonScale(t, Vector3.one, _hoverAnimDuration);
-        });
-        trigger.triggers.Add(entryExit);
-
-        // PointerClick -> punch scale + terminal click SFX
-        var entryClick = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
-        entryClick.callback.AddListener((_) =>
-        {
-            AudioManager.Instance?.PlayUIClick();
-            StartButtonPunch(t);
-        });
-        trigger.triggers.Add(entryClick);
-    }
-
-    private void StartButtonScale(Transform t, Vector3 target, float duration)
-    {
-        if (_scaleCoroutines.TryGetValue(t, out Coroutine existing) && existing != null)
-        {
-            StopCoroutine(existing);
-        }
-        _scaleCoroutines[t] = StartCoroutine(CO_ScaleButton(t, target, duration));
-    }
-
-    private void StartButtonPunch(Transform t)
-    {
-        if (_scaleCoroutines.TryGetValue(t, out Coroutine existing) && existing != null)
-        {
-            StopCoroutine(existing);
-        }
-        _scaleCoroutines[t] = StartCoroutine(CO_PunchScale(t));
-    }
-
-    private IEnumerator CO_ScaleButton(Transform t, Vector3 target, float duration)
-    {
-        Vector3 start = t.localScale;
-        float elapsed = 0f;
-        while (elapsed < duration)
-        {
-            elapsed += Time.unscaledDeltaTime;
-            t.localScale = Vector3.Lerp(start, target, elapsed / duration);
-            yield return null;
-        }
-        t.localScale = target;
-    }
-
-    private IEnumerator CO_PunchScale(Transform t)
-    {
-        Vector3 punchTarget = Vector3.one * 0.93f;
-        yield return CO_ScaleButton(t, punchTarget, 0.05f);
-        yield return CO_ScaleButton(t, Vector3.one * _hoverScale, 0.08f);
-    }
-
-    // ========================================================================
     // UTILITY
     // ========================================================================
 
@@ -483,6 +453,13 @@ public class MainMenuManager : MonoBehaviour
             yield return null;
         }
         cg.alpha = to;
+    }
+
+    // Pushes the main menu into the background while a modal is open
+    private void SetMenuDimmed(bool dimmed)
+    {
+        if (_menuCanvasGroup == null || _inSplashState) return;
+        _menuCanvasGroup.alpha = dimmed ? 0.25f : 1f;
     }
 
     private void SetPanelActive(GameObject panel, bool active)
