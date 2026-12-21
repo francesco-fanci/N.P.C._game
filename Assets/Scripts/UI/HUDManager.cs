@@ -108,13 +108,14 @@ public class HUDManager : MonoBehaviour
     public static void ResetSessionState()
     {
         _hasShownPrologueThisSession = false;
+        IntroBriefing.ResetSessionState();
     }
 
     public bool IsPaused
     {
         get
         {
-            return _isPaused || _isGameOver ||
+            return _isPaused || _isGameOver || IntroBriefing.IsPlaying ||
                    (_prologueModal != null && _prologueModal.activeSelf) ||
                    Time.frameCount == _lastUnpausedFrame;
         }
@@ -172,6 +173,17 @@ public class HUDManager : MonoBehaviour
 
         UpdateRestartSectorLabel();
 
+        Canvas canvas = GetComponentInParent<Canvas>();
+        TMP_FontAsset hudFont = _actionPromptText != null ? _actionPromptText.font : null;
+
+        ControlsHintBar.Create(canvas, hudFont);
+
+        // Sector 01 opens with the spoken intro, which replaces the written prologue
+        if (SceneManager.GetActiveScene().name.StartsWith("Level01") && IntroBriefing.TryPlay(canvas, hudFont))
+        {
+            _hasShownPrologueThisSession = true;
+        }
+
         if (_showPrologueOnStart && _prologueModal != null && !_hasShownPrologueThisSession)
         {
             _hasShownPrologueThisSession = true;
@@ -194,6 +206,9 @@ public class HUDManager : MonoBehaviour
         }
 
         UpdateCountdownDisplay();
+
+        // ESC / SPACE belong to the intro while it is playing
+        if (IntroBriefing.IsPlaying) return;
 
         if (Input.GetKeyDown(KeyCode.Escape))
         {
@@ -570,6 +585,12 @@ public class HUDManager : MonoBehaviour
     {
         yield return new WaitForEndOfFrame();
         ShowPrologue();
+    }
+
+    public void NotifyIntroFinished()
+    {
+        // Swallow the key press that closed the intro so the player doesn't jump
+        _lastUnpausedFrame = Time.frameCount;
     }
 
     public void ShowPrologue()

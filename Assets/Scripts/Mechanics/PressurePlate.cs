@@ -24,7 +24,7 @@ public class PressurePlate : MonoBehaviour
     private Renderer _indicatorRenderer;
 
     [SerializeField]
-    private Color _lockedColor = new Color(1f, 0.1f, 0.7f, 1f);
+    private Color _lockedColor = new Color(1f, 0.32f, 0.12f, 1f);
 
     [SerializeField]
     private Color _unlockedColor = new Color(0.1f, 1f, 0.45f, 1f);

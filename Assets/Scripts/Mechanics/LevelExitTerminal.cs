@@ -32,11 +32,13 @@ public class LevelExitTerminal : MonoBehaviour
     private Collider _triggerCollider;
     private Transform _trackedPlayer;
     private bool _playerInRange = false;
+    private InteractHighlight _highlight;
     private bool _hasActivated = false;
     private Vector3 _startCorePos;
 
     private void Awake()
     {
+        _highlight = InteractHighlight.For(this);
         _triggerCollider = GetComponent<Collider>();
     }
 
@@ -84,6 +86,8 @@ public class LevelExitTerminal : MonoBehaviour
             {
                 HUDManager.Instance.ShowPrompt(_interactionPrompt);
             }
+
+            _highlight.SetHighlighted(true);
         }
     }
 
@@ -106,6 +110,7 @@ public class LevelExitTerminal : MonoBehaviour
         _playerInRange = false;
         _trackedPlayer = null;
         ItemDuplication.AllowDuplication(this);
+        if (_highlight != null) _highlight.SetHighlighted(false);
 
         if (wasInRange && HUDManager.Instance != null)
         {
@@ -117,6 +122,7 @@ public class LevelExitTerminal : MonoBehaviour
     {
         _hasActivated = true;
         _playerInRange = false;
+        if (_highlight != null) _highlight.SetHighlighted(false);
         _trackedPlayer = null;
         ItemDuplication.AllowDuplication(this);
         AudioManager.Instance?.PlayInteract();

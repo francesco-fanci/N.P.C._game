@@ -15,6 +15,7 @@ public class ScreenGlitchEffect : MonoBehaviour
     private ChromaticAberration _chromaticAberration;
     private LensDistortion _lensDistortion;
     private Coroutine _glitchRoutine;
+    private float _baseAberration = 0.1f;
 
     private void Awake()
     {
@@ -46,6 +47,7 @@ public class ScreenGlitchEffect : MonoBehaviour
                 _chromaticAberration = _postProcessVolume.profile.Add<ChromaticAberration>(true);
                 _chromaticAberration.intensity.Override(0.1f);
             }
+            _baseAberration = _chromaticAberration.intensity.value;
 
             if (!_postProcessVolume.profile.TryGet(out _lensDistortion))
             {
@@ -86,7 +88,7 @@ public class ScreenGlitchEffect : MonoBehaviour
 
             if (_chromaticAberration != null)
             {
-                _chromaticAberration.intensity.value = Mathf.Lerp(0.1f, intensity, pulse);
+                _chromaticAberration.intensity.value = Mathf.Lerp(_baseAberration, intensity, pulse);
             }
 
             if (_lensDistortion != null)
@@ -98,7 +100,7 @@ public class ScreenGlitchEffect : MonoBehaviour
         }
 
         // Reset to default baseline values
-        if (_chromaticAberration != null) _chromaticAberration.intensity.value = 0.1f;
+        if (_chromaticAberration != null) _chromaticAberration.intensity.value = _baseAberration;
         if (_lensDistortion != null) _lensDistortion.intensity.value = 0f;
     }
 }

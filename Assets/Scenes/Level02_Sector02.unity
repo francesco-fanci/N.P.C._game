@@ -365,8 +365,9 @@ MonoBehaviour:
   _mouseSensitivity: 2
   _minVerticalAngle: -35
   _maxVerticalAngle: 70
-  _distance: 3.8
-  _heightOffset: 1.5
+  _distance: 5.2
+  _heightOffset: 1.45
+  _shoulderOffset: 0.6
 --- !u!1001 &100400
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -569,7 +570,7 @@ MonoBehaviour:
   priority: 10
   blendDistance: 0
   weight: 1
-  sharedProfile: {fileID: 0}
+  sharedProfile: {fileID: 11400000, guid: f2b91ef829a414e1687506af4b5baa7c, type: 2}
 --- !u!114 &200019
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1522,7 +1523,7 @@ GameObject:
   - component: {fileID: 200066}
   - component: {fileID: 200067}
   m_Layer: 0
-  m_Name: Entry_Magenta_Cube_W
+  m_Name: Entry_Corrupted_Cube_W
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1608,7 +1609,7 @@ GameObject:
   - component: {fileID: 200070}
   - component: {fileID: 200071}
   m_Layer: 0
-  m_Name: Entry_Magenta_Cube_E
+  m_Name: Entry_Corrupted_Cube_E
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6587,7 +6588,7 @@ GameObject:
   - component: {fileID: 200297}
   - component: {fileID: 200298}
   m_Layer: 0
-  m_Name: Arena_MagentaTop_W0
+  m_Name: Arena_CorruptedTop_W0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6673,7 +6674,7 @@ GameObject:
   - component: {fileID: 200301}
   - component: {fileID: 200302}
   m_Layer: 0
-  m_Name: Arena_MagentaTop_E0
+  m_Name: Arena_CorruptedTop_E0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7199,7 +7200,7 @@ GameObject:
   - component: {fileID: 200325}
   - component: {fileID: 200326}
   m_Layer: 0
-  m_Name: Arena_MagentaTop_W2
+  m_Name: Arena_CorruptedTop_W2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7285,7 +7286,7 @@ GameObject:
   - component: {fileID: 200329}
   - component: {fileID: 200330}
   m_Layer: 0
-  m_Name: Arena_MagentaTop_E2
+  m_Name: Arena_CorruptedTop_E2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

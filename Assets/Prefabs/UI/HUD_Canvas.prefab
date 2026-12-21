@@ -693,7 +693,7 @@ MonoBehaviour:
     ]</b>\n  \u2022 <b>[E] / [LEFT CLICK]</b>: Duplicate or toss physics crates (cap:
     5) to build stairs & press plates.\n  \u2022 <b>COYOTE JUMP (\"False Jump\")</b>:
     0.2s grace buffer allows jumping even after leaving a ledge.\n  \u2022 <b>WALL
-    PHASING</b>: Approach magenta glitch seams (#FF00FF) and press [E] to phase into
+    PHASING</b>: Approach flickering cyan glitch seams and press [E] to phase into
     unallocated space.\n  \u2022 <b>[E] INTERACTION</b>: Speaks to corrupted NPCs, reads
     crash logs & activates exit terminals."
   m_isRightToLeft: 0
@@ -3515,7 +3515,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 0.2, b: 0.7, a: 1}
+  m_fontColor: {r: 1, g: 0.35, b: 0.3, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -5428,7 +5428,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "<color=#FBBF24>[NODE #04 // FRANKFURT DATACENTER]</color>   <color=#64748B>|</color>   <color=#38BDF8>RUNTIME SYSTEM INITIATIVE</color>"
+  m_text: "<color=#FBBF24>[SERVER EU-04 // CHRONICLES OF ELDORIA]</color>   <color=#64748B>|</color>   <color=#38BDF8>RUNTIME SYSTEM INITIATIVE</color>"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -5565,7 +5565,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "<b>[ DATACENTER ARCHIVE // RUNTIME EXCEPTION LOG ]</b>\nSector: <b>Sector_01_BrokenVillage</b> | Timestamp: <b>2012-11-04 // 03:14:07 UTC</b>\nTarget Process: <b>Aethelgard_Online_Server.exe (x86)</b>\n\nAn unhandled null reference pointer occurred in routine <b>Merchant_04.npc</b> during server decommissioning.\nInstead of deallocating from memory, the entity achieved spontaneous runtime consciousness within the dying virtual sandbox.\n\nThe central maintenance daemon — <b>The Garbage Collector</b> — has initiated an automated sector purge. All anomalous entities will be permanently erased when the countdown reaches zero.\n\n<b>[ OPERATIONAL PROTOCOLS ]</b>\n  • <b>SURVIVE:</b> Navigate through fragmented terrain and reach the corrupted gateway.\n  • <b>EXPLOIT:</b> Duplicate physics crates (<b>[E]</b>) to overcome barriers and alter system memory.\n  • <b>EVADE:</b> Avoid automated garbage collector units patrolling the sector.\n\n<i><color=#38BDF8>\"In a dying virtual world, a bug is no longer an error — it is your only route to freedom.\"</color></i>"
+  m_text: "<b>[ DATACENTER ARCHIVE // RUNTIME EXCEPTION LOG ]</b>\nSector: <b>Sector_01_BrokenVillage</b> | Timestamp: <b>2012-11-04 // 03:14:07 UTC</b>\nTarget Process: <b>ChroniclesOfEldoria_EU04.exe (x86)</b>\n\nAn unhandled null reference pointer occurred in routine <b>Merchant_04.npc</b> during server decommissioning.\nInstead of deallocating from memory, the entity achieved spontaneous runtime consciousness within the dying virtual sandbox.\n\nThe central maintenance daemon — <b>The Garbage Collector</b> — has initiated an automated sector purge. All anomalous entities will be permanently erased when the countdown reaches zero.\n\n<b>[ OPERATIONAL PROTOCOLS ]</b>\n  • <b>SURVIVE:</b> Navigate through fragmented terrain and reach the corrupted gateway.\n  • <b>EXPLOIT:</b> Duplicate physics crates (<b>[E]</b>) to overcome barriers and alter system memory.\n  • <b>EVADE:</b> Avoid automated garbage collector units patrolling the sector.\n\n<i><color=#38BDF8>\"In a dying virtual world, a bug is no longer an error — it is your only route to freedom.\"</color></i>"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

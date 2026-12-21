@@ -165,7 +165,7 @@ GameObject:
   - component: {fileID: 2442776294751496725}
   - component: {fileID: 1966116455153335180}
   m_Layer: 0
-  m_Name: Magenta_Seam_Visual
+  m_Name: Corrupted_Seam_Visual
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

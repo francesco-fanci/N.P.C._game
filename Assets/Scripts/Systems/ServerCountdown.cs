@@ -110,6 +110,9 @@ public class ServerCountdown : MonoBehaviour
     {
         if (_hasExpired || _isPaused) return;
 
+        // The clock starts once the spoken intro has finished
+        if (IntroBriefing.IsPlaying) return;
+
         _remainingTime -= Time.deltaTime;
         _persistedRemainingTime = Mathf.Max(_remainingTime, 0f);
 

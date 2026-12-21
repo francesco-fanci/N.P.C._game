@@ -51,9 +51,6 @@ public class ClippingTrigger : MonoBehaviour
         // Try to auto-find the solid collider if not assigned
         if (_wallCollider == null)
         {
-            Debug.LogWarning("[ClippingTrigger] Wall collider is not assigned. " +
-                             "Attempting to find a non-trigger collider on this object.", this);
-
             foreach (Collider col in GetComponents<Collider>())
             {
                 if (!col.isTrigger)
@@ -61,6 +58,11 @@ public class ClippingTrigger : MonoBehaviour
                     _wallCollider = col;
                     break;
                 }
+            }
+
+            if (_wallCollider == null)
+            {
+                Debug.LogWarning("[ClippingTrigger] No solid wall collider found on this object.", this);
             }
         }
     }

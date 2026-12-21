@@ -4369,7 +4369,7 @@ MonoBehaviour:
   priority: 0
   blendDistance: 0
   weight: 1
-  sharedProfile: {fileID: 0}
+  sharedProfile: {fileID: 11400000, guid: 99ca5bb84beec43918c92801f41d1d54, type: 2}
 --- !u!4 &321237114
 Transform:
   m_ObjectHideFlags: 0
@@ -9620,8 +9620,9 @@ MonoBehaviour:
   _mouseSensitivity: 2
   _minVerticalAngle: -35
   _maxVerticalAngle: 70
-  _distance: 3.5
-  _heightOffset: 1.5
+  _distance: 5.2
+  _heightOffset: 1.45
+  _shoulderOffset: 0.6
   _collisionLayers:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -13975,7 +13976,7 @@ MonoBehaviour:
   priority: 10
   blendDistance: 3.5
   weight: 1
-  sharedProfile: {fileID: 0}
+  sharedProfile: {fileID: 11400000, guid: f2b91ef829a414e1687506af4b5baa7c, type: 2}
 --- !u!65 &1000448204
 BoxCollider:
   m_ObjectHideFlags: 0

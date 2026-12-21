@@ -3129,8 +3129,8 @@ MonoBehaviour:
     <color=#FBBF24><b>[E] / [LEFT CLICK] DUPLICATION</b></color> : Clones or tosses
     physics crates (max 5) to stack stairs & weigh down plates.\\n  \u2022 <color=#34D399><b>COYOTE
     JUMP (\\\"False Jump\\\")</b></color> : 0.2s grace buffer allows jumping mid-air
-    after walking off edges.\\n  \u2022 <color=#FF007F><b>WALL PHASING</b></color>
-    : Approach magenta glitch seams (<color=#FF007F>#FF00FF</color>) and press
+    after walking off edges.\\n  \u2022 <color=#22D3EE><b>WALL PHASING</b></color>
+    : Approach flickering cyan glitch seams and press
     [E] to clip out-of-bounds.\\n  \u2022 <color=#38BDF8><b>[E] INTERACTION</b></color>
     : Read developer crash logs and activate datacenter terminals."
   m_isRightToLeft: 0

@@ -64,6 +64,18 @@ public class PlayerController : MonoBehaviour
     private bool _jumpRequested;
     private bool _hasUsedJump;
     private bool _hasUsedDoubleJump;
+    private float _lastJumpTime = -10f;
+
+    // Animator parameter hashes (cheaper than passing strings every frame)
+    private static readonly int SpeedHash = Animator.StringToHash("Speed");
+    private static readonly int VerticalSpeedHash = Animator.StringToHash("VerticalSpeed");
+    private static readonly int IsGroundedHash = Animator.StringToHash("IsGrounded");
+    private static readonly int JumpHash = Animator.StringToHash("Jump");
+    private static readonly int DoubleJumpHash = Animator.StringToHash("DoubleJump");
+
+    // Right after a jump the SphereCast can still touch the floor for a couple of frames:
+    // ignore ground hits during this window so the Jump state is not cut immediately.
+    private const float JumpGroundIgnoreTime = 0.15f;
 
     private void Awake()
     {
@@ -119,6 +131,11 @@ public class PlayerController : MonoBehaviour
         }
 
         _isGrounded = controllerGrounded || sphereGrounded;
+
+        if (Time.time - _lastJumpTime < JumpGroundIgnoreTime)
+        {
+            _isGrounded = false;
+        }
 
         // Track last grounded timestamp for coyote time
         if (_isGrounded)
@@ -228,16 +245,17 @@ public class PlayerController : MonoBehaviour
         _velocity.y = Mathf.Sqrt(2f * Mathf.Abs(_gravity) * _jumpHeight);
         _isGrounded = false;
         _lastGroundedTime = -1f;
+        _lastJumpTime = Time.time;
 
         if (isDoubleJump)
         {
             _hasUsedDoubleJump = true;
-            _animator?.SetTrigger("DoubleJump");
+            if (_animator != null) _animator.SetTrigger(DoubleJumpHash);
         }
         else
         {
             _hasUsedJump = true;
-            _animator?.SetTrigger("Jump");
+            if (_animator != null) _animator.SetTrigger(JumpHash);
         }
 
         AudioManager.Instance?.PlayJump();
@@ -257,8 +275,10 @@ public class PlayerController : MonoBehaviour
 
         Vector3 horizontalVelocity = _controller.velocity;
         horizontalVelocity.y = 0f;
-        _animator.SetFloat("Speed", horizontalVelocity.magnitude);
-        _animator.SetBool("IsGrounded", _isGrounded);
+        // Damped so the Idle/Walk/Run blend tree doesn't pop between thresholds
+        _animator.SetFloat(SpeedHash, horizontalVelocity.magnitude, 0.08f, Time.deltaTime);
+        _animator.SetFloat(VerticalSpeedHash, _velocity.y);
+        _animator.SetBool(IsGroundedHash, _isGrounded);
     }
 
     // Resets velocity and momentum — call when teleporting or respawning
@@ -270,5 +290,12 @@ public class PlayerController : MonoBehaviour
         _jumpRequested = false;
         _hasUsedJump = false;
         _hasUsedDoubleJump = false;
+
+        if (_animator != null)
+        {
+            _animator.ResetTrigger(JumpHash);
+            _animator.ResetTrigger(DoubleJumpHash);
+            _animator.SetBool(IsGroundedHash, true);
+        }
     }
 }

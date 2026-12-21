@@ -24,6 +24,9 @@ public class PlayerCamera : MonoBehaviour
     [SerializeField, Tooltip("Height offset above the player pivot (shoulder height).")]
     private float _heightOffset = 1.5f;
 
+    [SerializeField, Tooltip("Sideways offset of the look pivot (over-the-shoulder framing). 0 = centred.")]
+    private float _shoulderOffset = 0.55f;
+
     [Header("Collision")]
     [SerializeField, Tooltip("Layers that can block the camera line-of-sight.")]
     private LayerMask _collisionLayers = ~0;
@@ -89,6 +92,9 @@ public class PlayerCamera : MonoBehaviour
 
         // Normalise pitch into -180..180 range
         if (_pitch > 180f) _pitch -= 360f;
+
+        // Start slightly above the shoulder so the character never hides the path ahead
+        _pitch = Mathf.Clamp(Mathf.Max(_pitch, 12f), _minVerticalAngle, _maxVerticalAngle);
     }
 
     private void LateUpdate()
@@ -117,11 +123,20 @@ public class PlayerCamera : MonoBehaviour
     // Calculates orbit position, checks for collision, and places the camera
     private void UpdateCameraPosition()
     {
-        // Pivot point: player position + height offset
-        Vector3 pivot = _target.position + Vector3.up * _heightOffset;
-
         // Desired offset direction from the orbit angles
         Quaternion rotation = Quaternion.Euler(_pitch, _yaw, 0f);
+
+        // Pivot point: player position + height offset, shifted over the right shoulder
+        Vector3 headPoint = _target.position + Vector3.up * _heightOffset;
+        Vector3 shoulderDir = Quaternion.Euler(0f, _yaw, 0f) * Vector3.right;
+        Vector3 pivot = headPoint + shoulderDir * _shoulderOffset;
+
+        // Keep the shoulder pivot itself out of walls when hugging geometry
+        if (Physics.SphereCast(headPoint, _collisionRadius, shoulderDir, out RaycastHit sideHit,
+                               _shoulderOffset, _collisionLayers, QueryTriggerInteraction.Ignore))
+        {
+            pivot = headPoint + shoulderDir * Mathf.Max(sideHit.distance - _collisionPadding, 0f);
+        }
         Vector3 desiredOffset = rotation * Vector3.back * _distance;
         Vector3 desiredPosition = pivot + desiredOffset;
 

@@ -365,8 +365,9 @@ MonoBehaviour:
   _mouseSensitivity: 2
   _minVerticalAngle: -35
   _maxVerticalAngle: 70
-  _distance: 3.8
-  _heightOffset: 1.5
+  _distance: 5.2
+  _heightOffset: 1.45
+  _shoulderOffset: 0.6
 --- !u!1001 &100400
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -570,7 +571,7 @@ MonoBehaviour:
   priority: 10
   blendDistance: 0
   weight: 1
-  sharedProfile: {fileID: 0}
+  sharedProfile: {fileID: 11400000, guid: f2b91ef829a414e1687506af4b5baa7c, type: 2}
 --- !u!114 &400019
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9192,7 +9193,7 @@ MonoBehaviour:
   - {fileID: 400357}
   - {fileID: 400370}
   - {fileID: 400383}
-  _warningMaterial: {fileID: 2100000, guid: 4d07cc4a02ddf45b4818d6a7f6e09d71, type: 2}
+  _warningMaterial: {fileID: 2100000, guid: da3aa7a2ea004063860c5ece4c3f6c4e, type: 2}
   _tileDeallocateDelay: 1.1
   _chaseStartZ: 4
 --- !u!1 &400412

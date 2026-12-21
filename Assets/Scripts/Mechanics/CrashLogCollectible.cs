@@ -35,10 +35,12 @@ public class CrashLogCollectible : MonoBehaviour
     private Collider _triggerCollider;
     private Transform _trackedPlayer;
     private bool _playerInRange = false;
+    private InteractHighlight _highlight;
     private bool _isOpen = false;
 
     private void Awake()
     {
+        _highlight = InteractHighlight.For(this);
         // Make sure the collider is set as trigger for detection
         _triggerCollider = GetComponent<Collider>();
         if (_triggerCollider != null) _triggerCollider.isTrigger = true;
@@ -101,6 +103,7 @@ public class CrashLogCollectible : MonoBehaviour
             _trackedPlayer = player;
             _playerInRange = true;
             ItemDuplication.BlockDuplication(this);
+            _highlight.SetHighlighted(true);
 
             if (HUDManager.Instance != null && !_isOpen)
             {
@@ -128,6 +131,7 @@ public class CrashLogCollectible : MonoBehaviour
         _playerInRange = false;
         _trackedPlayer = null;
         ItemDuplication.AllowDuplication(this);
+        if (_highlight != null) _highlight.SetHighlighted(false);
 
         if (_isOpen)
         {

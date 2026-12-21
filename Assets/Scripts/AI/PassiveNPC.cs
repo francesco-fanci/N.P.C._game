@@ -18,10 +18,12 @@ public class PassiveNPC : MonoBehaviour
     private Collider _triggerCollider;
     private Transform _trackedPlayer;
     private bool _playerInRange = false;
+    private InteractHighlight _highlight;
 
     private void Awake()
     {
         _triggerCollider = GetComponent<Collider>();
+        _highlight = InteractHighlight.For(this);
         if (_triggerCollider != null)
         {
             _triggerCollider.isTrigger = true;
@@ -57,6 +59,8 @@ public class PassiveNPC : MonoBehaviour
             {
                 HUDManager.Instance.ShowPrompt($"[E] Talk to {_npcName}");
             }
+
+            _highlight.SetHighlighted(true);
         }
     }
 
@@ -79,6 +83,7 @@ public class PassiveNPC : MonoBehaviour
         _playerInRange = false;
         _trackedPlayer = null;
         ItemDuplication.AllowDuplication(this);
+        if (_highlight != null) _highlight.SetHighlighted(false);
 
         if (wasInRange && HUDManager.Instance != null)
         {
@@ -88,7 +93,7 @@ public class PassiveNPC : MonoBehaviour
 
     public void Speak()
     {
-        Debug.Log($"<color=magenta>[NPC {_npcName}] Dialogue requested -> CORRUPTED_STRING_RETURNED</color>");
+        Debug.Log($"<color=cyan>[NPC {_npcName}] Dialogue requested -> CORRUPTED_STRING_RETURNED</color>");
         if (HUDManager.Instance != null)
         {
             HUDManager.Instance.ShowCorruptedDialogue(_corruptedDialogue, _displayDuration);
